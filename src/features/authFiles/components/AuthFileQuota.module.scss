@@ -1,4 +1,5 @@
 @use '../../../styles/mixins' as *;
+@use '../../quota/components/quotaRows' as *;
 
 $quota-font-size: 11.5px;
 
@@ -47,7 +48,8 @@ button.quotaMessageAction {
 
   &:disabled {
     cursor: not-allowed;
-    color: var(--text-quaternary);
+    color: var(--text-tertiary);
+    opacity: 0.6;
   }
 }
 
@@ -55,7 +57,7 @@ button.quotaMessageAction {
   font-size: $quota-font-size;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--danger-color);
+  color: var(--failure-badge-text);
   overflow-wrap: anywhere;
 }
 
@@ -78,6 +80,17 @@ button.quotaMessageAction {
   }
 }
 
+/* ---------- lgb: zones ----------
+ * Transparent wrappers by default; only the Rows layout places them (see [data-quota-rows]). */
+
+.quotaMetaZone {
+  display: contents;
+}
+
+.quotaWindowsZone {
+  display: contents;
+}
+
 /* ---------- 配额行（全 provider 通用） ---------- */
 
 .quotaRow {
@@ -90,7 +103,8 @@ button.quotaMessageAction {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
 }
 
 .quotaModel {
@@ -98,7 +112,7 @@ button.quotaMessageAction {
   font-size: $quota-font-size;
   font-weight: 600;
   color: var(--text-secondary);
-  @include text-ellipsis;
+  overflow-wrap: break-word;
 }
 
 /* Match the quota-page grouping without changing other providers' rows. */
@@ -144,7 +158,7 @@ button.quotaMessageAction {
 }
 
 .quotaReset {
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 /* Compact host: same contract class as QuotaBody.module.scss, tighter gutter. */
@@ -229,28 +243,9 @@ button.quotaMessageAction {
   color: var(--text-secondary);
 }
 
-.premiumPlanValue {
-  font-family: $font-mono;
-  font-size: $quota-font-size;
-  font-weight: 650;
-  color: var(--amber-text);
-}
-
-/* 旗舰档（紧凑版）：与金卡档 premiumPlanValue 同构，只换颜色 —— 这一行的兄弟 chip
- * 全是朴素 mono 文本，镶一枚发光徽章在 11px 行里只是吵，不是贵。
- *
- * 色值与额度页同族（和田玉金镶玉，2026-11-01 起替代液态铂金）：
- * 浅色取青玉墨 #4f5a3c（对白底约 7:1）；深色取羊脂白 #e6dec4，
- * 两者都是玉的颜色，与 amber 的金色明确区分。 */
+.premiumPlanValue,
 .elitePlanValue {
-  font-family: $font-mono;
-  font-size: $quota-font-size;
-  font-weight: 650;
-  color: #4f5a3c;
-}
-
-:global([data-theme='dark']) .elitePlanValue {
-  color: #e6dec4;
+  @include plan-badge;
 }
 
 /* ---------- Antigravity 分组 ---------- */
@@ -357,6 +352,113 @@ button.quotaMessageAction {
     overflow: visible;
     text-overflow: clip;
     overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- lgb: Rows layout ----------
+ * Plan and credits on one quiet line with the refresh action, limit windows below in columns. */
+
+.quotaSection[data-quota-rows] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: start;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  @include quota-row-windows;
+
+  .quotaMetaZone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 20px;
+    min-height: 24px;
+    min-width: 0;
+  }
+
+  .codexPlan {
+    gap: 2px 20px;
+  }
+
+  .codexPlanItem {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .quotaMetaZone .quotaRow,
+  .quotaMetaZone .quotaRowHeader {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 2px 10px;
+  }
+
+  .quotaMetaZone .codexResetCredits,
+  .quotaMetaZone .codexResetCreditsError {
+    flex: 1 0 100%;
+  }
+
+  .quotaWindowsZone {
+    grid-column: 1 / -1;
+  }
+
+  > .quotaMessage,
+  > .quotaError {
+    align-self: center;
+    padding: 0;
+    text-align: left;
+  }
+
+  /* Without the box around it, the idle prompt needs to look like something to press. */
+  > .quotaMessageAction {
+    font-family: $font-family;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--text-quaternary);
+    text-underline-offset: 3px;
+  }
+
+  .quotaCardActions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .quotaCardActions .quotaResetCreditButton {
+    min-height: 24px;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 12px;
+    border-color: transparent;
+    background: none;
+    color: var(--text-secondary);
+
+    &:hover:not(:disabled) {
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+  }
+}
+
+@include mobile {
+  .quotaSection[data-quota-rows] {
+    grid-template-columns: minmax(0, 1fr);
+
+    .quotaCardActions {
+      grid-column: 1;
+      grid-row: auto;
+      justify-content: flex-start;
+    }
+
+    .quotaCardActions .quotaResetCreditButton {
+      height: 36px;
+      padding: 0 12px;
+      border-color: var(--border-color);
+    }
   }
 }
 

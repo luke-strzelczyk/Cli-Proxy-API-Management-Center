@@ -5,7 +5,6 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   max-height: min(52dvh, 480px);
   overflow-y: auto;
   padding-right: 2px;
@@ -16,24 +15,23 @@
   align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border-color);
   cursor: pointer;
-  transition:
-    background-color $transition-fast,
-    border-color $transition-fast,
-    transform var(--dur-press, 160ms) var(--ease-out-strong, ease-out);
+  transition: background-color $transition-fast;
+
+  &:last-child {
+    border-bottom: 0;
+  }
 
   &:active {
-    transform: scale(0.99);
+    background: var(--bg-tertiary);
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .item:hover {
     background: var(--bg-tertiary);
-    border-color: color-mix(in srgb, var(--border-color) 70%, transparent);
   }
 }
 
@@ -82,9 +80,5 @@
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;
-  }
-
-  .item:active {
-    transform: none;
   }
 }

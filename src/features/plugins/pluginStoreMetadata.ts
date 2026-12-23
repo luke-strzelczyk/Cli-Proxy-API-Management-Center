@@ -12,6 +12,31 @@ const STORE_LOCALE_CHAINS: Record<string, readonly string[]> = {
   tr: ['tr'],
 };
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+};
+
+/**
+ * Registries escape their text for HTML, so React would print a literal `&#39;`. Decodes to plain
+ * text (still escaped by React on render) in one pass, so `&amp;lt;` becomes `&lt;` and never `<`.
+ * Unknown names and code points that are not characters stay as written.
+ */
+export const decodeHtmlEntities = (value: string): string =>
+  value.replace(
+    /&(?:#x([0-9a-f]+)|#([0-9]+)|(amp|lt|gt|quot|apos));/gi,
+    (match, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
+      if (name) return NAMED_ENTITIES[name.toLowerCase()];
+      const codePoint = hex ? Number.parseInt(hex, 16) : Number.parseInt(decimal ?? '', 10);
+      const isCharacter =
+        codePoint > 0 && codePoint <= 0x10ffff && !(codePoint >= 0xd800 && codePoint <= 0xdfff);
+      return isCharacter ? String.fromCodePoint(codePoint) : match;
+    }
+  );
+
 export type PluginStoreLocalizedFields = Pick<
   PluginStoreEntry,
   'name' | 'description' | 'author' | 'homepage' | 'license' | 'tags'
@@ -43,11 +68,11 @@ export const getStoreEntryDisplay = (
   );
   const tags = locale?.tags?.map((tag) => tag.trim()).filter(Boolean);
   return {
-    name: locale?.name?.trim() || entry.name,
-    description: locale?.description?.trim() || entry.description,
-    author: locale?.author?.trim() || entry.author,
-    homepage: locale?.homepage?.trim() || entry.homepage,
-    license: locale?.license?.trim() || entry.license,
-    tags: tags?.length ? tags : entry.tags,
+    name: decodeHtmlEntities(locale?.name?.trim() || entry.name),
+    description: decodeHtmlEntities(locale?.description?.trim() || entry.description),
+    author: decodeHtmlEntities(locale?.author?.trim() || entry.author),
+    homepage: decodeHtmlEntities(locale?.homepage?.trim() || entry.homepage),
+    license: decodeHtmlEntities(locale?.license?.trim() || entry.license),
+    tags: (tags?.length ? tags : entry.tags).map(decodeHtmlEntities),
   };
 };

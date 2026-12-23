@@ -10,6 +10,10 @@
 import type { ReactNode } from 'react';
 
 export interface QuotaClassMap {
+  // lgb: zones a host can place apart (plan and credits / limit windows); `display: contents`
+  // unless the Rows layout lays them out.
+  quotaMetaZone: string;
+  quotaWindowsZone: string;
   // 额度行（五个提供商共用）
   quotaRow: string;
   quotaRowHeader: string;
@@ -53,6 +57,8 @@ export interface QuotaClassMap {
 }
 
 export const QUOTA_CLASS_KEYS: readonly (keyof QuotaClassMap)[] = [
+  'quotaMetaZone',
+  'quotaWindowsZone',
   'quotaRow',
   'quotaRowHeader',
   'quotaModel',

@@ -1,6 +1,6 @@
 @use '../../../styles/mixins' as *;
 
-/* 页头：与认证文件页同语汇（紧排标题 / ▍mono 遥测 / 文字次按钮 / 墨色药丸主按钮） */
+/* 页头：与认证文件页同语汇（紧排标题 / mono 遥测 / 文字次按钮 / 墨色药丸主按钮） */
 
 .header {
   display: flex;
@@ -38,15 +38,6 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
-
-  &::before {
-    content: '▍';
-    color: var(--viz-success);
-    font-size: 13px;
-    line-height: 1;
-    align-self: center;
-    margin-right: 1px;
-  }
 }
 
 .metaDot {
@@ -157,6 +148,15 @@
 }
 
 @include mobile {
+  /* The line wraps here, and a separator would start or end a row: space divides instead. */
+  .meta {
+    gap: 2px 16px;
+  }
+
+  .metaDot {
+    display: none;
+  }
+
   .header {
     align-items: stretch;
     flex-direction: column;

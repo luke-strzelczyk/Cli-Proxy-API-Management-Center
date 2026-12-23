@@ -10,22 +10,28 @@ import {
   IconSidebarSystem,
 } from '@/components/ui/icons';
 import { InfoTip } from '@/components/ui/Tooltip';
-import { useAuthStore } from '@/stores';
+import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
+import { useAuthStore, useThemeStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { formatCompactNumber, formatDateValue, formatPercent } from '@/utils/format';
 import { useDashboardOverview } from './hooks/useDashboardOverview';
-import { LiveWire } from './components/LiveWire';
 import { Meter } from './components/Meter';
 import { Sparkline } from './components/Sparkline';
 import { ThroughputChart } from './components/ThroughputChart';
 import { useCountUp, useRevealGroup, useRevealOnScroll } from '@/hooks/motion';
-import { providerLabel, splitWindowMinutes, toneForSuccessRate, type MeterTone } from './utils';
+import {
+  formatServerVersion,
+  providerLabel,
+  splitWindowMinutes,
+  toneForSuccessRate,
+  type MeterTone,
+} from './utils';
 import styles from './dashboard.module.scss';
 
 const DASH = '—';
 
-/** KPI 卡左上角色签：有语义色调的卡用状态色，其余保持中性 */
-const TILE_ACCENTS: Record<MeterTone, string> = {
+/** 判词句号的状态色 */
+const VERDICT_ACCENTS: Record<MeterTone, string> = {
   good: 'var(--viz-success)',
   warning: 'var(--amber-color)',
   critical: 'var(--viz-failure)',
@@ -40,6 +46,7 @@ export function DashboardPage() {
   const { t, i18n } = useTranslation();
   const serverVersion = useAuthStore((state) => state.serverVersion);
   const serverBuildDate = useAuthStore((state) => state.serverBuildDate);
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
   const { connectionStatus, connected, config, counts, traffic, providers, credentials, refresh } =
     useDashboardOverview();
@@ -99,7 +106,7 @@ export function DashboardPage() {
       critical: 'hero_verdict_critical',
       idle: 'hero_verdict_idle',
     };
-    return { key: keyByTone[successRateTone], accent: TILE_ACCENTS[successRateTone] };
+    return { key: keyByTone[successRateTone], accent: VERDICT_ACCENTS[successRateTone] };
   }, [connected, connectionStatus, traffic.total, traffic.successRate, successRateTone]);
 
   /* 句号状态灯只在「有活着的流量」时呼吸；离线/静默时保持安静 */
@@ -112,8 +119,9 @@ export function DashboardPage() {
         ? 'common.connecting'
         : 'common.disconnected'
   );
-  const versionLabel = serverVersion ? `v${serverVersion.trim().replace(/^[vV]+/, '')}` : null;
-  const heroMetaLine = [versionLabel, connectionLabel].filter(Boolean).join(' · ');
+  const heroMetaLine = [formatServerVersion(serverVersion), connectionLabel]
+    .filter(Boolean)
+    .join(' · ');
 
   const statTiles = [
     {
@@ -213,11 +221,6 @@ export function DashboardPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.ambient} aria-hidden="true">
-        <span className={styles.washTop} />
-        <span className={styles.gridWash} />
-      </div>
-
       {/* ---------- Hero ---------- */}
       <section className={styles.hero} ref={heroRef}>
         <div className={styles.heroCopy}>
@@ -246,56 +249,57 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className={styles.heroPanel} data-reveal="scale">
-          <div className={styles.heroPanelTop}>
-            <span className={styles.heroPanelLabel}>{t('dashboard.hero_requests_label')}</span>
-            {connected && (
-              <span className={styles.liveBadge}>
-                <i className={styles.liveDot} aria-hidden="true" />
-                {t('dashboard.hero_live')}
-              </span>
-            )}
-          </div>
-          <strong className={styles.heroFigure}>
-            {connected ? formatHeadline(animatedTotal) : DASH}
-          </strong>
-          <span className={styles.heroPanelMeta}>
-            {t('dashboard.hero_window_meta', { window: windowLabel })}
-          </span>
-          {traffic.total > 0 && (
-            <div className={styles.ratioBar} aria-hidden="true">
-              {traffic.totalSuccess > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitSuccess}`}
-                  style={{ flexGrow: traffic.totalSuccess }}
-                />
-              )}
-              {traffic.totalFailure > 0 && (
-                <span
-                  className={`${styles.ratioSegment} ${styles.splitFailure}`}
-                  style={{ flexGrow: traffic.totalFailure }}
-                />
+        <div className={styles.heroPanel} data-reveal>
+          <div className={styles.heroCount}>
+            <div className={styles.heroPanelTop}>
+              <span className={styles.heroPanelLabel}>{t('dashboard.hero_requests_label')}</span>
+              {connected && (
+                <span className={styles.liveBadge}>
+                  <i className={styles.liveDot} aria-hidden="true" />
+                  {t('dashboard.hero_live')}
+                </span>
               )}
             </div>
-          )}
-          <div className={styles.heroSplit}>
-            <span className={styles.heroSplitItem}>
-              <i className={`${styles.splitSwatch} ${styles.splitSuccess}`} aria-hidden="true" />
-              {t('stats.success')}
-              <b>{traffic.totalSuccess.toLocaleString()}</b>
+            <strong className={styles.heroFigure}>
+              {connected ? formatHeadline(animatedTotal) : DASH}
+            </strong>
+            <span className={styles.heroPanelMeta}>
+              {t('dashboard.hero_window_meta', { window: windowLabel })}
             </span>
-            <span className={styles.heroSplitItem}>
-              <i className={`${styles.splitSwatch} ${styles.splitFailure}`} aria-hidden="true" />
-              {t('stats.failure')}
-              <b>{traffic.totalFailure.toLocaleString()}</b>
-            </span>
+            {traffic.total > 0 && (
+              <div className={styles.ratioBar} aria-hidden="true">
+                {traffic.totalSuccess > 0 && (
+                  <span
+                    className={`${styles.ratioSegment} ${styles.splitSuccess}`}
+                    style={{ flexGrow: traffic.totalSuccess }}
+                  />
+                )}
+                {traffic.totalFailure > 0 && (
+                  <span
+                    className={`${styles.ratioSegment} ${styles.splitFailure}`}
+                    style={{ flexGrow: traffic.totalFailure }}
+                  />
+                )}
+              </div>
+            )}
+            <div className={styles.heroSplit}>
+              <span className={styles.heroSplitItem}>
+                <i className={`${styles.splitSwatch} ${styles.splitSuccess}`} aria-hidden="true" />
+                {t('stats.success')}
+                <b>{traffic.totalSuccess.toLocaleString()}</b>
+              </span>
+              <span className={styles.heroSplitItem}>
+                <i className={`${styles.splitSwatch} ${styles.splitFailure}`} aria-hidden="true" />
+                {t('stats.failure')}
+                <b>{traffic.totalFailure.toLocaleString()}</b>
+              </span>
+            </div>
           </div>
-        </div>
-
-        <div className={styles.heroWire}>
-          <LiveWire
+          <Sparkline
             points={heroSparkPoints}
+            color="var(--viz-success)"
             ariaLabel={t('dashboard.hero_spark_label', { window: windowLabel })}
+            className={styles.heroSpark}
           />
         </div>
       </section>
@@ -303,16 +307,7 @@ export function DashboardPage() {
       {/* ---------- KPI ---------- */}
       <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
         {statTiles.map((tile) => (
-          <article
-            key={tile.key}
-            className={styles.statTile}
-            data-reveal
-            style={
-              {
-                '--tile-accent': tile.tone ? TILE_ACCENTS[tile.tone] : 'var(--border-hover)',
-              } as React.CSSProperties
-            }
-          >
+          <article key={tile.key} className={styles.statTile} data-reveal>
             <div className={styles.statLabelRow}>
               <span className={styles.statLabel}>{tile.label}</span>
               {tile.info && <InfoTip content={tile.info} label={tile.label} />}
@@ -352,11 +347,14 @@ export function DashboardPage() {
             <p className={styles.emptyNote}>{t('dashboard.fleet_empty')}</p>
           ) : (
             <ul className={styles.fleetList}>
-              {providers.map((provider, index) => (
+              {providers.map((provider) => (
                 <li key={provider.id} className={styles.fleetRow}>
-                  <span className={styles.fleetRank} aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
+                  <ProviderMark
+                    provider={provider.id}
+                    label={providerLabel(provider.id, unknownProviderLabel)}
+                    resolvedTheme={resolvedTheme}
+                    size={24}
+                  />
                   <div className={styles.fleetIdentity}>
                     <span className={styles.fleetName}>
                       {providerLabel(provider.id, unknownProviderLabel)}

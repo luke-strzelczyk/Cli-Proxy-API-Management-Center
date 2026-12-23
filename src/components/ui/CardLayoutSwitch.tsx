@@ -1,11 +1,12 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconGrid3x3, IconLayoutDashboard, IconRows3 } from './icons';
+import { IconGrid3x3, IconLayoutDashboard, IconLayoutGrid, IconLayoutRows } from './icons';
 import { CARD_LAYOUTS, type CardLayout } from './cardLayout';
 import styles from './CardLayoutSwitch.module.scss';
 
 const LAYOUT_ICONS = {
-  even: IconRows3,
+  rows: IconLayoutRows,
+  even: IconLayoutGrid,
   stacked: IconLayoutDashboard,
   compact: IconGrid3x3,
 } as const;
@@ -17,7 +18,7 @@ export interface CardLayoutSwitchProps {
   className?: string;
 }
 
-/** Icon-only radio group for Even rows / Stacked / Compact. Arrow keys move the choice. */
+/** Icon-only radio group for Rows / Even grid / Stacked / Compact. Arrow keys move the choice. */
 export function CardLayoutSwitch({ value, onChange, disabled, className }: CardLayoutSwitchProps) {
   const { t } = useTranslation();
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);

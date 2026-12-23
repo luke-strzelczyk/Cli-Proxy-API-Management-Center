@@ -19,6 +19,8 @@ import { formatRelativeInstant, TYPE_COLORS } from '@/utils/quota';
 import { getQuotaCacheKey, getQuotaDisplayName } from '@/utils/quota/identity';
 import { useNow } from '@/hooks/useNow';
 import { InfoTip } from '@/components/ui/Tooltip';
+import { getTypeLabel } from '@/features/authFiles/constants';
+import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
 import type { ResolvedTheme, ThemeColors } from '@/types';
 import {
   buildTimelineLanes,
@@ -366,7 +368,12 @@ function Lane({ lane, span, now, mode, cells, nowPercent, resolvedTheme }: LaneP
     <div className={styles.lane} style={{ '--provider-accent': color.text } as CSSProperties}>
       <div className={styles.laneHead}>
         <div className={styles.laneTop}>
-          <span className={styles.laneDot} />
+          <ProviderMark
+            provider={lane.provider}
+            label={getTypeLabel(t, lane.provider)}
+            resolvedTheme={resolvedTheme}
+            size={16}
+          />
           <span className={styles.laneName} title={lane.accountName ?? lane.displayName}>
             {lane.accountName ?? lane.displayName}
           </span>

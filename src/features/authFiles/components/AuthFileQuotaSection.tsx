@@ -33,10 +33,12 @@ export type AuthFileQuotaSectionProps = {
   file: AuthFileItem;
   quotaType: QuotaProviderType;
   disableControls: boolean;
+  /** Lay the limit windows out as aligned columns (Rows layout). */
+  rows?: boolean;
 };
 
 export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
-  const { file, quotaType, disableControls } = props;
+  const { file, quotaType, disableControls, rows = false } = props;
   const { t } = useTranslation();
   const showNotification = useNotificationStore((state) => state.showNotification);
   const showConfirmation = useNotificationStore((state) => state.showConfirmation);
@@ -188,7 +190,7 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
     ) : undefined;
 
   return (
-    <div className={styles.quotaSection}>
+    <div className={styles.quotaSection} data-quota-rows={rows ? '' : undefined}>
       {quotaStatus === 'loading' ? (
         <div className={styles.quotaMessage}>{t(`${adapter.i18nPrefix}.loading`)}</div>
       ) : quotaStatus === 'idle' ? (

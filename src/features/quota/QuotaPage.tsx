@@ -18,7 +18,12 @@ import { IconSearch, IconX } from '@/components/ui/icons';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StackedColumns } from '@/components/ui/StackedColumns';
-import { readCardLayout, writeCardLayout, type CardLayout } from '@/components/ui/cardLayout';
+import {
+  isPackedLayout,
+  readCardLayout,
+  writeCardLayout,
+  type CardLayout,
+} from '@/components/ui/cardLayout';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useNow } from '@/hooks/useNow';
 import { useRevealGroup } from '@/hooks/motion';
@@ -26,6 +31,7 @@ import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { maskEmails } from '@/utils/lgbMask';
+import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { QuotaHeader } from './components/QuotaHeader';
 import { QuotaCard } from './components/QuotaCard';
@@ -64,7 +70,6 @@ import { useQuotaBatchLoader } from './hooks/useQuotaBatchLoader';
 import { readQuotaUiState, writeQuotaUiState } from './uiState';
 import styles from './QuotaPage.module.scss';
 
-const TAB_IDS: string[] = ['all', ...QUOTA_TAB_ORDER];
 const SKELETON_CARD_COUNT = 6;
 
 /**
@@ -87,7 +92,10 @@ export function QuotaPage() {
   );
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [layout, setLayout] = useState<CardLayout>(() => readCardLayout(QUOTA_CARD_LAYOUT_KEY));
+  const [layout, setLayout] = useState<CardLayout>(() => {
+    migrateRowsDefault();
+    return readCardLayout(QUOTA_CARD_LAYOUT_KEY);
+  });
   // Compact cards the user opened to full size; not persisted.
   const [expandedCards, setExpandedCards] = useState<ReadonlySet<string>>(() => new Set());
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -191,6 +199,12 @@ export function QuotaPage() {
 
   const entries = useMemo(() => classifyQuotaFiles(files), [files]);
   const tabCounts = useMemo(() => buildTabCounts(entries), [entries]);
+  // lgb: providers without a credential are left out of the strip (ten tabs overflowed it);
+  // the open one stays, so a remembered tab can still explain that it is empty.
+  const tabIds = useMemo(
+    () => ['all', ...QUOTA_TAB_ORDER.filter((type) => tabCounts[type] > 0 || type === tab)],
+    [tabCounts, tab]
+  );
   // Account-level settings span every page and tab, so count over all entries.
   const codexCreditOverageCounts = useMemo(
     () =>
@@ -376,6 +390,7 @@ export function QuotaPage() {
             ? codexCreditOverageCounts.get(codexCreditOverageKey(entry.file) ?? '')
             : undefined
         }
+        rows={layout === 'rows'}
         glance={layout === 'compact' ? !expandedCards.has(key) : undefined}
         onToggleGlance={() => toggleExpandedCard(key)}
         onRefresh={() => void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
@@ -401,7 +416,7 @@ export function QuotaPage() {
         {/* 提供商导航与搜索工具栏分层，避免不同控件争夺视觉焦点。 */}
         <div className={styles.tabsRow} data-reveal>
           <ProviderTabs
-            types={TAB_IDS}
+            types={tabIds}
             counts={tabCounts}
             active={tab}
             resolvedTheme={resolvedTheme}
@@ -457,9 +472,9 @@ export function QuotaPage() {
         )}
 
         {loading ? (
-          <div className={styles.grid} aria-hidden="true">
+          <div className={layout === 'rows' ? styles.rows : styles.grid} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={168} rounded={14} />
+              <Skeleton key={index} height={layout === 'rows' ? 112 : 168} />
             ))}
           </div>
         ) : isEmpty ? (
@@ -493,8 +508,10 @@ export function QuotaPage() {
         ) : (
           // One container for every layout, so switching layouts never remounts the cards.
           <StackedColumns
-            stacked={layout !== 'even'}
-            className={layout === 'even' ? styles.grid : undefined}
+            stacked={isPackedLayout(layout)}
+            className={
+              isPackedLayout(layout) ? undefined : layout === 'rows' ? styles.rows : styles.grid
+            }
             {...(layout === 'compact' ? QUOTA_COMPACT_COLUMNS : QUOTA_STACKED_COLUMNS)}
             items={pageItems.map((entry, index) => ({
               key: cardKey(entry),

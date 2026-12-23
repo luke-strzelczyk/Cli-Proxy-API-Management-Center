@@ -5,12 +5,22 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
 import { CardLayoutSwitch } from '@/components/ui/CardLayoutSwitch';
 import {
+  CARD_LAYOUTS,
+  DEFAULT_CARD_LAYOUT,
+  isPackedLayout,
   packColumns,
   readCardLayout,
   stackedColumnCount,
   updateStackedHeights,
   writeCardLayout,
 } from '@/components/ui/cardLayout';
+import {
+  ROWS_DEFAULT_LAYOUT_KEYS,
+  ROWS_DEFAULT_MIGRATED_KEY,
+  migrateRowsDefault,
+} from '@/utils/lgbRowsDefault';
+import { AUTH_FILES_CARD_LAYOUT_KEY } from '@/features/authFiles/uiState';
+import { QUOTA_CARD_LAYOUT_KEY } from '@/features/quota/constants';
 import { ClaudeQuotaBody } from '@/features/quota/providers/claude/ClaudeQuotaBody';
 import { CodexQuotaBody } from '@/features/quota/providers/codex/CodexQuotaBody';
 import { QUOTA_CLASS_KEYS, bindQuotaClasses } from '@/features/quota/types';
@@ -138,15 +148,15 @@ describe('stored layout choice', () => {
     } as unknown as Window & typeof globalThis;
   };
 
-  test('reads a valid choice and falls back to Even rows otherwise', () => {
+  test('reads a valid choice and falls back to Rows otherwise', () => {
     withStorage((key) => (key === 'a' ? 'compact' : key === 'b' ? 'bogus' : null));
     expect(readCardLayout('a')).toBe('compact');
-    expect(readCardLayout('b')).toBe('even');
-    expect(readCardLayout('missing')).toBe('even');
+    expect(readCardLayout('b')).toBe('rows');
+    expect(readCardLayout('missing')).toBe('rows');
     withStorage(() => {
       throw new Error('storage blocked');
     });
-    expect(readCardLayout('a')).toBe('even');
+    expect(readCardLayout('a')).toBe('rows');
   });
 
   test('uses the caller fallback only when nothing valid is stored', () => {
@@ -165,6 +175,69 @@ describe('stored layout choice', () => {
   });
 });
 
+describe('card layouts', () => {
+  test('lists Rows first, uses it as the default, and packs only Stacked and Compact', () => {
+    expect(CARD_LAYOUTS).toEqual(['rows', 'even', 'stacked', 'compact']);
+    expect(DEFAULT_CARD_LAYOUT).toBe('rows');
+    expect(CARD_LAYOUTS.filter(isPackedLayout)).toEqual(['stacked', 'compact']);
+  });
+});
+
+describe('one-time move to Rows', () => {
+  const originalWindow = globalThis.window;
+  afterEach(() => {
+    globalThis.window = originalWindow;
+  });
+  const useStore = (initial: Record<string, string> = {}) => {
+    const store = new Map(Object.entries(initial));
+    globalThis.window = {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => void store.set(key, value),
+      },
+    } as unknown as Window & typeof globalThis;
+    return store;
+  };
+
+  test('covers the key each page really uses', () => {
+    expect([...ROWS_DEFAULT_LAYOUT_KEYS].sort()).toEqual(
+      [AUTH_FILES_CARD_LAYOUT_KEY, QUOTA_CARD_LAYOUT_KEY].sort()
+    );
+  });
+
+  test('moves a stored even layout on both pages in one pass', () => {
+    useStore({ [AUTH_FILES_CARD_LAYOUT_KEY]: 'even', [QUOTA_CARD_LAYOUT_KEY]: 'even' });
+    migrateRowsDefault();
+    expect(readCardLayout(AUTH_FILES_CARD_LAYOUT_KEY)).toBe('rows');
+    expect(readCardLayout(QUOTA_CARD_LAYOUT_KEY)).toBe('rows');
+  });
+
+  test('keeps deliberate stacked and compact choices', () => {
+    useStore({ [AUTH_FILES_CARD_LAYOUT_KEY]: 'compact', [QUOTA_CARD_LAYOUT_KEY]: 'stacked' });
+    migrateRowsDefault();
+    expect(readCardLayout(AUTH_FILES_CARD_LAYOUT_KEY)).toBe('compact');
+    expect(readCardLayout(QUOTA_CARD_LAYOUT_KEY)).toBe('stacked');
+  });
+
+  test('runs once: choosing even afterwards sticks', () => {
+    const store = useStore();
+    migrateRowsDefault();
+    expect(store.get(ROWS_DEFAULT_MIGRATED_KEY)).toBe('1');
+    writeCardLayout(QUOTA_CARD_LAYOUT_KEY, 'even');
+    migrateRowsDefault();
+    expect(readCardLayout(QUOTA_CARD_LAYOUT_KEY)).toBe('even');
+  });
+
+  test('survives blocked storage', () => {
+    globalThis.window = {
+      get localStorage(): Storage {
+        throw new Error('storage blocked');
+      },
+    } as unknown as Window & typeof globalThis;
+    expect(migrateRowsDefault).not.toThrow();
+  });
+});
+
 describe('CardLayoutSwitch', () => {
   test('is a named radio group with one focusable, checked choice', () => {
     const markup = renderToStaticMarkup(
@@ -176,14 +249,20 @@ describe('CardLayoutSwitch', () => {
     );
     expect(markup).toContain('role="radiogroup" aria-label="Card layout"');
     const radios = [...markup.matchAll(/<button[^>]*role="radio"[^>]*>/g)].map((m) => m[0]);
-    expect(radios).toHaveLength(3);
+    expect(radios).toHaveLength(4);
     expect(radios.map((r) => /aria-label="([^"]+)"/.exec(r)?.[1])).toEqual([
-      'Even rows',
+      'Rows',
+      'Even grid',
       'Stacked',
       'Compact',
     ]);
-    expect(radios.map((r) => r.includes('aria-checked="true"'))).toEqual([false, true, false]);
-    expect(radios.map((r) => /tabindex="(-?\d)"/i.exec(r)?.[1])).toEqual(['-1', '0', '-1']);
+    expect(radios.map((r) => r.includes('aria-checked="true"'))).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(radios.map((r) => /tabindex="(-?\d)"/i.exec(r)?.[1])).toEqual(['-1', '-1', '0', '-1']);
   });
 });
 

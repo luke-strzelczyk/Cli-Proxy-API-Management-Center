@@ -26,35 +26,21 @@ const getSystemTheme = (): ResolvedTheme => {
 };
 
 const resolveAutoTheme = (): AppliedTheme => {
-  return getSystemTheme() === 'dark' ? 'dark' : 'white';
+  // lgb: warm paper is the brand default; Pure White is an explicit choice.
+  return getSystemTheme();
 };
 
 const normalizeResolvedTheme = (theme: AppliedTheme): ResolvedTheme => {
   return theme === 'dark' ? 'dark' : 'light';
 };
 
-const resolveTheme = (theme: Theme): AppliedTheme => {
-  if (theme === 'auto') {
-    return resolveAutoTheme();
-  }
-  if (theme === 'white') {
-    return 'white';
-  }
-  return theme;
-};
+const resolveTheme = (theme: Theme): AppliedTheme =>
+  theme === 'auto' ? resolveAutoTheme() : theme;
 
+// Always explicit: with no attribute the stylesheet falls back to the OS preference, so choosing
+// Wool Paper on a dark system would render the dark theme.
 const applyTheme = (resolved: AppliedTheme) => {
-  if (resolved === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    return;
-  }
-
-  if (resolved === 'white') {
-    document.documentElement.setAttribute('data-theme', 'white');
-    return;
-  }
-
-  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', resolved);
 };
 
 export const useThemeStore = create<ThemeState>()(

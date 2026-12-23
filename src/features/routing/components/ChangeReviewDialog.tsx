@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import type { RoutingChange, RoutingMember } from '@/types/routing';
+import { maskEmails } from '@/utils/lgbMask';
 import { SETTING_LABEL_KEYS, formatSettingValue, formatWeightValue } from '../format';
 import styles from '../RoutingPage.module.scss';
 
@@ -33,12 +34,12 @@ export function ChangeReviewDialog({
       });
     }
     const member = members.get(change.memberKey);
-    let name = member?.name ?? change.memberKey;
+    let name = maskEmails(member?.name ?? change.memberKey); // lgb: never the full address
     if (change.kind === 'priority') {
       return t('routing.change_priority', { name, from: change.from, to: change.to });
     }
     if (member && member.weights.length > 1) {
-      name = `${name} · ${member.weights[change.index]?.label ?? `#${change.index + 1}`}`;
+      name = `${name} · ${maskEmails(member.weights[change.index]?.label ?? `#${change.index + 1}`)}`;
     }
     return t('routing.change_weight', {
       name,

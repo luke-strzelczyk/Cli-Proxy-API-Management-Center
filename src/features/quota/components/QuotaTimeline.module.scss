@@ -3,9 +3,11 @@
 
 // Fixed-width lane column so every row's bars start at the same x — the whole
 // point of the chart is comparing when lanes end relative to each other.
-$lane-width: 210px;
+$lane-width: 250px;
+$lane-width-phone: 152px;
 
 .timeline {
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
@@ -34,7 +36,7 @@ $lane-width: 210px;
 .range {
   margin: 2px 0 0;
   font-size: 12px;
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -95,7 +97,7 @@ $lane-width: 210px;
   display: grid;
   place-items: center;
   padding: $spacing-lg;
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
   font-size: 12px;
   text-align: center;
 }
@@ -112,11 +114,9 @@ $lane-width: 210px;
 
 .axisLabel {
   padding: 8px 12px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-quaternary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
   display: flex;
   align-items: flex-end;
 }
@@ -136,18 +136,18 @@ $lane-width: 210px;
   border-left: 1px solid var(--border-color);
 
   &[data-weekend='1'] {
-    background: rgba(255, 255, 255, 0.014);
+    background: color-mix(in srgb, var(--text-primary) 2%, transparent);
   }
 
   // The current day is the reference point for reading the whole chart.
   &[data-today='1'] {
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in srgb, var(--text-primary) 7%, transparent);
   }
 }
 
 .axisWeekday {
-  font-size: 10px;
-  color: var(--text-quaternary);
+  font-size: 11px;
+  color: var(--text-tertiary);
   min-height: 12px;
 }
 
@@ -163,7 +163,7 @@ $lane-width: 210px;
   border-top: 1px solid var(--border-color);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.012);
+    background: color-mix(in srgb, var(--text-primary) 2%, transparent);
   }
 }
 
@@ -177,30 +177,23 @@ $lane-width: 210px;
 
 .laneTop {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
 }
 
-.laneDot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--provider-accent, var(--text-quaternary));
-}
-
 .laneName {
-  font-size: 12.5px;
+  min-width: 0;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .laneGroupName {
   min-width: 0;
+  padding-left: 24px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-primary);
@@ -209,6 +202,7 @@ $lane-width: 210px;
 
 .lanePeriod {
   flex: none;
+  margin-left: auto;
   padding: 0 6px;
   border-radius: 999px;
   font-size: 10px;
@@ -220,18 +214,16 @@ $lane-width: 210px;
 .laneLimits {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0 12px;
+  padding-left: 24px;
 }
 
 .laneLimit {
-  padding: 1px 6px;
-  border-radius: $radius-sm;
-  font-size: 10.5px;
-  color: var(--text-quaternary);
-  background: var(--bg-tertiary);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
 
   b {
-    color: var(--text-secondary);
+    color: var(--text-primary);
     font-variant-numeric: tabular-nums;
   }
 }
@@ -253,7 +245,7 @@ $lane-width: 210px;
     border-left: 1px solid var(--border-color);
 
     &[data-weekend='1'] {
-      background: rgba(255, 255, 255, 0.014);
+      background: color-mix(in srgb, var(--text-primary) 2%, transparent);
     }
   }
 }
@@ -279,7 +271,7 @@ $lane-width: 210px;
   padding: 0 8px;
   border-radius: 999px;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 11.5px;
   white-space: nowrap;
   position: absolute;
 }
@@ -295,14 +287,14 @@ $lane-width: 210px;
 .windowNext {
   background: transparent;
   border: 1px dashed color-mix(in srgb, var(--provider-accent) 32%, transparent);
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 // Elapsed: recedes.
 .windowPast {
   background: color-mix(in srgb, var(--provider-accent) 8%, transparent);
   border: 1px solid transparent;
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 // Consumed portion of the current window, drawn behind its label.
@@ -346,7 +338,7 @@ $lane-width: 210px;
   z-index: 2;
   padding-left: 10px;
   font-size: 11px;
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 .legend {
@@ -354,8 +346,8 @@ $lane-width: 210px;
   align-items: center;
   flex-wrap: wrap;
   gap: $spacing-md;
-  font-size: 11px;
-  color: var(--text-quaternary);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 .legendItem {
@@ -399,6 +391,44 @@ $lane-width: 210px;
 
   .axis,
   .lane {
-    min-width: 720px;
+    min-width: 820px;
+  }
+}
+
+/* Phones: a narrow credential column that stays put while the days scroll past it. */
+@media (max-width: 640px) {
+  .axis,
+  .lane {
+    grid-template-columns: $lane-width-phone 1fr;
+    min-width: $lane-width-phone + 14 * 46px;
+  }
+
+  .axisLabel,
+  .laneHead {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    padding-inline: 8px;
+    border-right: 1px solid var(--border-color);
+    background: var(--bg-primary);
+  }
+
+  .laneTop {
+    gap: 6px;
+  }
+
+  /* The Weekly / 5-hour switch above already says it; the name needs the width. */
+  .lanePeriod {
+    display: none;
+  }
+
+  .laneName,
+  .laneGroupName {
+    font-size: 11.5px;
+  }
+
+  .laneGroupName,
+  .laneLimits {
+    padding-left: 22px;
   }
 }

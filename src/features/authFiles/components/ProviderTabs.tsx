@@ -1,14 +1,9 @@
-import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconFilterAll } from '@/components/ui/icons';
-import {
-  getAuthFileIcon,
-  getThemeSurfaceIconBackground,
-  getTypeLabel,
-  isThemeSurfaceIconProvider,
-  type ResolvedTheme,
-} from '@/features/authFiles/constants';
+import { getTypeLabel, type ResolvedTheme } from '@/features/authFiles/constants';
+import { useOverflowFade } from '@/hooks/useOverflowFade';
+import { ProviderMark } from './ProviderMark';
 import { scrollProviderTabs } from './providerTabsWheel';
 import styles from './ProviderTabs.module.scss';
 
@@ -43,12 +38,19 @@ export function ProviderTabs({
     return () => strip.removeEventListener('wheel', onWheel);
   }, []);
 
+  const fade = useOverflowFade(tabsRef, types);
+
   return (
-    <div ref={tabsRef} className={styles.tabs} role="group" aria-label={t('auth_files.filter_all')}>
+    <div
+      {...fade}
+      ref={tabsRef}
+      className={styles.tabs}
+      role="group"
+      aria-label={t('auth_files.filter_all')}
+    >
       {types.map((type) => {
         const isActive = active === type;
         const label = type === 'all' ? t('auth_files.filter_all') : getTypeLabel(t, type);
-        const iconSrc = type === 'all' ? null : getAuthFileIcon(type, resolvedTheme);
 
         return (
           <button
@@ -61,19 +63,7 @@ export function ProviderTabs({
             {type === 'all' ? (
               <IconFilterAll className={styles.tabGlyph} size={15} />
             ) : (
-              <span
-                className={styles.tabIconWrap}
-                style={
-                  // 与 AI 提供商界面一致：Kimi 图标底座随主题切换颜色
-                  isThemeSurfaceIconProvider(type)
-                    ? { background: getThemeSurfaceIconBackground(resolvedTheme) }
-                    : undefined
-                }
-              >
-                <ProviderArtwork provider={type} src={iconSrc} className={styles.tabIcon}>
-                  <span className={styles.tabIconFallback}>{label.slice(0, 1).toUpperCase()}</span>
-                </ProviderArtwork>
-              </span>
+              <ProviderMark provider={type} label={label} resolvedTheme={resolvedTheme} size={18} />
             )}
             <span className={styles.tabLabel}>{label}</span>
             <span className={styles.tabCount}>{counts[type] ?? 0}</span>

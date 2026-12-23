@@ -24,57 +24,61 @@ export function KimiQuotaBody({ quota, classes }: QuotaBodyProps<KimiQuotaState>
 
   return (
     <>
-      <div className={classes.codexPlan}>
-        <span className={classes.codexPlanItem} data-quota-plan="">
-          <span className={classes.codexPlanLabel}>{t('kimi_quota.plan_label')}</span>
-          <span className={planValueClassForTier(resolveKimiCardTier(quota.planName), classes)}>
-            {quota.planName || t('kimi_quota.plan_unknown')}
+      <div className={classes.quotaMetaZone}>
+        <div className={classes.codexPlan}>
+          <span className={classes.codexPlanItem} data-quota-plan="">
+            <span className={classes.codexPlanLabel}>{t('kimi_quota.plan_label')}</span>
+            <span className={planValueClassForTier(resolveKimiCardTier(quota.planName), classes)}>
+              {quota.planName || t('kimi_quota.plan_unknown')}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
-      {rows.length === 0 && (
-        <div className={classes.quotaMessage}>{t('kimi_quota.empty_data')}</div>
-      )}
-      {rows.map((row, index) => {
-        const limit = row.limit;
-        const used = row.used;
-        const remaining =
-          limit > 0
-            ? Math.max(0, Math.min(100, Math.round(((limit - used) / limit) * 100)))
-            : used > 0
-              ? 0
-              : null;
-        const percentLabel = remaining === null ? '--' : `${remaining}%`;
-        const rowLabel = row.labelKey
-          ? t(row.labelKey, (row.labelParams ?? {}) as Record<string, string | number>)
-          : (row.label ?? '');
-        const resetDisplay = buildResetDisplay(
-          row.resetAtMs == null ? formatKimiResetHint(t, row.resetHint) : null,
-          row.resetAtMs,
-          now,
-          i18n.resolvedLanguage
-        );
-        const soon = row.id === soonestRowId;
+      <div className={classes.quotaWindowsZone}>
+        {rows.length === 0 && (
+          <div className={classes.quotaMessage}>{t('kimi_quota.empty_data')}</div>
+        )}
+        {rows.map((row, index) => {
+          const limit = row.limit;
+          const used = row.used;
+          const remaining =
+            limit > 0
+              ? Math.max(0, Math.min(100, Math.round(((limit - used) / limit) * 100)))
+              : used > 0
+                ? 0
+                : null;
+          const percentLabel = remaining === null ? '--' : `${remaining}%`;
+          const rowLabel = row.labelKey
+            ? t(row.labelKey, (row.labelParams ?? {}) as Record<string, string | number>)
+            : (row.label ?? '');
+          const resetDisplay = buildResetDisplay(
+            row.resetAtMs == null ? formatKimiResetHint(t, row.resetHint) : null,
+            row.resetAtMs,
+            now,
+            i18n.resolvedLanguage
+          );
+          const soon = row.id === soonestRowId;
 
-        return (
-          <div
-            key={row.id}
-            className={classes.quotaRow}
-            title={soon ? t('quota_management.soonest_row_hint') : undefined}
-          >
-            <div className={classes.quotaRowHeader}>
-              <span className={classes.quotaModel}>{rowLabel}</span>
-              <div className={classes.quotaMeta}>
-                <span className={classes.quotaPercent}>{percentLabel}</span>
-                {resetDisplay && (
-                  <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />
-                )}
+          return (
+            <div
+              key={row.id}
+              className={classes.quotaRow}
+              title={soon ? t('quota_management.soonest_row_hint') : undefined}
+            >
+              <div className={classes.quotaRowHeader}>
+                <span className={classes.quotaModel}>{rowLabel}</span>
+                <div className={classes.quotaMeta}>
+                  <span className={classes.quotaPercent}>{percentLabel}</span>
+                  {resetDisplay && (
+                    <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />
+                  )}
+                </div>
               </div>
+              <QuotaMeter percent={remaining} classes={classes} index={index} />
             </div>
-            <QuotaMeter percent={remaining} classes={classes} index={index} />
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </>
   );
 }

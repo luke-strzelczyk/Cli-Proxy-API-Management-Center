@@ -3,6 +3,7 @@ import { formatCompactNumber, formatPercent } from '../src/utils/format';
 import { getProviderKeyCounts } from '../src/features/dashboard/hooks/useDashboardOverview';
 import {
   axisMax,
+  formatServerVersion,
   niceCeil,
   providerLabel,
   splitWindowMinutes,
@@ -133,5 +134,16 @@ describe('providerLabel', () => {
     expect(providerLabel('somenewbrand', 'Unattributed')).toBe('Somenewbrand');
     expect(providerLabel('unknown', 'Unattributed')).toBe('Unattributed');
     expect(providerLabel('', 'Unattributed')).toBe('Unattributed');
+  });
+});
+
+describe('formatServerVersion', () => {
+  test('adds a v only to a bare number', () => {
+    expect(formatServerVersion('7.2.1')).toBe('v7.2.1');
+    expect(formatServerVersion(' V7.2.1 ')).toBe('v7.2.1');
+    expect(formatServerVersion('lgb-v0.4.1')).toBe('lgb-v0.4.1');
+    expect(formatServerVersion('dev')).toBe('dev');
+    expect(formatServerVersion('  ')).toBeNull();
+    expect(formatServerVersion(null)).toBeNull();
   });
 });

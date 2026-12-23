@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next';
 import iconAntigravity from '@/assets/icons/antigravity.svg';
 import iconClaude from '@/assets/icons/claude.svg';
-import iconCodex from '@/assets/icons/codex.svg';
+import iconOpenaiLight from '@/assets/icons/openai-light.svg';
+import iconOpenaiDark from '@/assets/icons/openai-dark.svg';
 import iconMeta from '@/assets/icons/meta.svg';
 import iconCopilot from '@/assets/icons/copilot.svg';
 import iconDevin from '@/assets/icons/devin.svg';
@@ -93,7 +94,7 @@ export const AUTH_FILE_ICONS: Record<string, AuthFileIconAsset> = {
   antigravity: iconAntigravity,
   aistudio: iconGemini,
   claude: iconClaude,
-  codex: iconCodex,
+  codex: { light: iconOpenaiLight, dark: iconOpenaiDark },
   meta: iconMeta,
   copilot: iconCopilot,
   devin: { light: iconDevin, dark: iconDevinDark },

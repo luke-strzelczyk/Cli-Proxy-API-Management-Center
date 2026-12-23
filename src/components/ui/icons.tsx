@@ -288,6 +288,32 @@ export function IconRows3({ size = 20, ...props }: IconProps) {
   );
 }
 
+/** lgb: list rows (a leading mark and a line each), for the Rows card layout. */
+export function IconLayoutRows({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...baseSvgProps} width={size} height={size} {...props}>
+      <path d="M3 6h.01" />
+      <path d="M8 6h13" />
+      <path d="M3 12h.01" />
+      <path d="M8 12h13" />
+      <path d="M3 18h.01" />
+      <path d="M8 18h13" />
+    </svg>
+  );
+}
+
+/** lgb: four equal tiles, for the Even card layout. */
+export function IconLayoutGrid({ size = 20, ...props }: IconProps) {
+  return (
+    <svg {...baseSvgProps} width={size} height={size} {...props}>
+      <rect width="7" height="7" x="3" y="3" />
+      <rect width="7" height="7" x="14" y="3" />
+      <rect width="7" height="7" x="14" y="14" />
+      <rect width="7" height="7" x="3" y="14" />
+    </svg>
+  );
+}
+
 export function IconLayoutDashboard({ size = 20, ...props }: IconProps) {
   return (
     <svg {...baseSvgProps} width={size} height={size} {...props}>

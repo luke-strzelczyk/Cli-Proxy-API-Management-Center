@@ -162,7 +162,7 @@ export function AutocompleteInput({
           placeholder={placeholder}
           disabled={disabled}
           autoComplete="off"
-          style={{ paddingRight: 32 }}
+          style={{ paddingRight: 36 }}
         />
         <div
           style={{

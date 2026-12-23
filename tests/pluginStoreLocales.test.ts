@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { apiClient } from '@/services/api/client';
 import { pluginStoreApi } from '@/services/api/plugins';
-import { getStoreEntryDisplay } from '@/features/plugins/pluginStoreMetadata';
+import { decodeHtmlEntities, getStoreEntryDisplay } from '@/features/plugins/pluginStoreMetadata';
 import { filterStoreEntries, getStoreSearchText } from '@/features/plugins/pluginSearch';
 import type { PluginStoreEntry } from '@/types';
 
@@ -202,5 +202,38 @@ describe('store entry display metadata', () => {
       tags: ['Interceptor'],
     });
     expect(getStoreEntryDisplay(entry, 'xx')).toEqual(getStoreEntryDisplay(storeEntry({}), 'en'));
+  });
+});
+
+describe('HTML entities in registry text', () => {
+  test('decodes named, decimal and hex references to plain text', () => {
+    expect(
+      decodeHtmlEntities('Codex&#39;s &#34;apply&#34; &amp; &lt;patch&gt; &quot;x&quot; &apos;')
+    ).toBe(`Codex's "apply" & <patch> "x" '`);
+    expect(decodeHtmlEntities('&#x27;&#X2F;&#x1F600;')).toBe("'/😀");
+  });
+
+  test('decodes once, so escaped entities stay readable as text', () => {
+    expect(decodeHtmlEntities('&amp;lt;b&amp;gt; &amp;#39;')).toBe('&lt;b&gt; &#39;');
+  });
+
+  test('leaves unknown names, bare ampersands and invalid code points alone', () => {
+    const text = 'R&D &nbsp; &copy &#0; &#xD800; &#1114112; &#99999999999; &#;';
+    expect(decodeHtmlEntities(text)).toBe(text);
+  });
+
+  test('reaches every displayed field, from the root and from a locale', () => {
+    const entry = storeEntry({
+      name: 'Tom &amp; Co',
+      description: 'It&#39;s fine',
+      tags: ['a&amp;b'],
+      locales: { 'zh-CN': { description: '&#34;中文&#34;' } },
+    });
+    expect(getStoreEntryDisplay(entry, 'en')).toMatchObject({
+      name: 'Tom & Co',
+      description: "It's fine",
+      tags: ['a&b'],
+    });
+    expect(getStoreEntryDisplay(entry, 'zh-CN').description).toBe('"中文"');
   });
 });

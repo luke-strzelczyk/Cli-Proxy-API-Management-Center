@@ -164,6 +164,10 @@
   white-space: nowrap;
 }
 
+.filterPanelButtonContent {
+  gap: 8px;
+}
+
 .filterPanelButtonContent,
 .buttonContent,
 /* 开关 + 行尾 InfoTip：InfoTip 不能放进开关的 <label> 内 */
@@ -295,6 +299,8 @@
   position: relative;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  /* Set by useLogScroller while following, so the panel never opens on half a line. */
+  padding-bottom: var(--log-tail-padding, 0px);
   background: var(--bg-primary);
 }
 
@@ -395,6 +401,7 @@
     right: 4px;
   }
   .logRow {
+    align-items: start;
     padding-right: 36px;
   }
 }
@@ -416,6 +423,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
   gap: 16px;
   padding: 4px 12px 4px 16px;
   border-left: 2px solid transparent;
@@ -433,7 +441,6 @@
 .timestamp {
   color: var(--text-secondary);
   white-space: nowrap;
-  padding-top: 2px;
 }
 .rowMain {
   display: flex;
@@ -519,6 +526,7 @@
   padding: 0;
   width: 24px;
   height: 24px;
+  min-height: 24px;
   color: var(--text-secondary);
   > span {
     display: flex;
@@ -687,5 +695,102 @@
   }
   .filters {
     padding-block: 4px;
+  }
+}
+
+/* ---------- phones: a log line as a short block ----------
+ * Line 1: clock, level, status, method. Line 2: the path or message, in full. Line 3, quieter:
+ * date, source, latency, client. `display: contents` lets the desktop markup fall into one
+ * wrapping row; full-width items start the new lines. */
+
+@media (max-width: 640px) {
+  .filters {
+    gap: 8px 4px;
+  }
+
+  .searchWrapper {
+    flex: 1 1 150px;
+  }
+
+  .levelSelect {
+    min-width: 104px;
+  }
+
+  .filterPanelHeader {
+    flex: 1 1 auto;
+  }
+
+  .filterPanelToggle:global(.btn) {
+    width: 100%;
+    padding: 0 8px;
+  }
+
+  .filterPanelButtonContent {
+    gap: 6px;
+  }
+
+  .toolbar {
+    gap: 2px;
+  }
+
+  .logPanel {
+    scrollbar-gutter: auto;
+  }
+
+  .logPanel .logList {
+    width: auto;
+    min-width: 0;
+    padding-block: 0;
+  }
+
+  .logPanel .logRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 8px 6px 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .logPanel .logRow .timestamp,
+  .logPanel .logRow .rowMain {
+    display: contents;
+  }
+
+  .logRow .logTime {
+    color: var(--text-primary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .logRow .requestIdBadge {
+    order: 1;
+  }
+
+  .logRow .path,
+  .logRow .message {
+    order: 2;
+    flex: 1 0 100%;
+    padding-right: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+
+  .logRow .logDate,
+  .logRow .secondary {
+    order: 3;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  .logPanel .logRow .copyButton:global(.btn) {
+    position: static;
+    order: 1;
+    margin-left: auto;
+    background: transparent;
+    color: var(--text-tertiary);
   }
 }

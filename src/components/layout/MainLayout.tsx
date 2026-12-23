@@ -54,6 +54,7 @@ import {
 import { APIKEY_FUN_DISPLAY_NAME } from '@/features/providers/sponsor';
 import { hasApiKeyFunConfig } from '@/features/providers/sponsorBundle';
 import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
 import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
@@ -186,14 +187,10 @@ const headerIcons = {
       <path d="m6 6 12 12" />
     </svg>
   ),
-  chevronLeft: (
+  sidebar: (
     <svg {...headerIconProps}>
-      <path d="m14 18-6-6 6-6" />
-    </svg>
-  ),
-  chevronRight: (
-    <svg {...headerIconProps}>
-      <path d="m10 6 6 6-6 6" />
+      <rect width="18" height="18" x="3" y="3" />
+      <path d="M9 3v18" />
     </svg>
   ),
   language: (
@@ -270,47 +267,54 @@ const THEME_CARDS: Array<{
     key: 'auto',
     labelKey: 'theme.auto',
     colors: {
-      bg: 'linear-gradient(135deg, #ffffff 0 50%, #111111 50% 100%)',
-      card: 'linear-gradient(135deg, #ffffff 0 50%, #1a1a1a 50% 100%)',
-      border: '#bdbdbd',
-      text: '#2d2a26',
-      textMuted: 'linear-gradient(135deg, #c9c9c9 0 50%, #5a5a5a 50% 100%)',
+      bg: 'linear-gradient(135deg, #f1efe8 0 50%, #101010 50% 100%)',
+      card: 'linear-gradient(135deg, #fcfbf7 0 50%, #191919 50% 100%)',
+      border: '#8f8b80',
+      text: '#282828',
+      textMuted: 'linear-gradient(135deg, #6b6860 0 50%, #9d9a92 50% 100%)',
     },
   },
   {
     key: 'white',
     labelKey: 'theme.white',
     colors: {
-      bg: '#ffffff',
+      bg: '#f5f5f3',
       card: '#ffffff',
-      border: '#e5e5e5',
-      text: '#2d2a26',
-      textMuted: '#a29c95',
+      border: '#cbcbc6',
+      text: '#282828',
+      textMuted: '#6b6860',
     },
   },
   {
     key: 'light',
     labelKey: 'theme.light',
     colors: {
-      bg: '#faf9f5',
-      card: '#f0eee8',
-      border: '#e3e1db',
-      text: '#2d2a26',
-      textMuted: '#a29c95',
+      bg: '#f1efe8',
+      card: '#fcfbf7',
+      border: '#cbc7ba',
+      text: '#282828',
+      textMuted: '#6b6860',
     },
   },
   {
     key: 'dark',
     labelKey: 'theme.dark',
     colors: {
-      bg: '#151412',
-      card: '#1d1b18',
-      border: '#3a3530',
-      text: '#f6f4f1',
-      textMuted: '#9c958d',
+      bg: '#101010',
+      card: '#191919',
+      border: '#3d3d3d',
+      text: '#f1efe8',
+      textMuted: '#9d9a92',
     },
   },
 ];
+
+const CONNECTION_STATUS_KEYS = {
+  connected: 'common.connected_status',
+  connecting: 'common.connecting_status',
+  disconnected: 'common.disconnected_status',
+  error: 'common.disconnected_status',
+} as const;
 
 export function MainLayout() {
   const { t } = useTranslation();
@@ -370,9 +374,12 @@ export function MainLayout() {
   const arrivingFromLogin = useLoginTransitionStore((state) => state.phase === 'revealing');
   const isLogsPage = location.pathname.startsWith('/logs');
   const isPluginResourcePage = location.pathname.startsWith('/plugin-pages');
-  const showSidebarLabels = !sidebarCollapsed || sidebarOpen;
+  // An open drawer widens a collapsed sidebar only where the drawer exists; on desktop a leftover
+  // `sidebarOpen` must not squeeze full labels into the 60px rail.
+  const isDrawerViewport = useMediaQuery('(max-width: 768px)');
+  const showSidebarLabels = !sidebarCollapsed || (sidebarOpen && isDrawerViewport);
 
-  // Keep floating header height available to sticky mobile elements and overlays.
+  // Keep the top bar height available to the content column, sticky elements and overlays.
   useLayoutEffect(() => {
     const updateHeaderHeight = () => {
       const height = headerRef.current?.offsetHeight;
@@ -992,7 +999,9 @@ export function MainLayout() {
     ? t('sidebar.toggle_collapse', { defaultValue: 'Close navigation' })
     : t('sidebar.toggle_expand', { defaultValue: 'Open navigation' });
 
-  const sidebarToggleLabel = sidebarCollapsed ? t('sidebar.expand') : t('sidebar.collapse');
+  const sidebarToggleLabel = t(
+    sidebarCollapsed ? 'sidebar.toggle_expand' : 'sidebar.toggle_collapse'
+  );
 
   return (
     <div
@@ -1000,32 +1009,7 @@ export function MainLayout() {
         isPluginResourcePage ? 'plugin-resource-shell' : ''
       } ${arrivingFromLogin ? 'app-shell--arriving' : ''}`}
     >
-      <div className="top-gradient-blur" aria-hidden="true" />
-
       <header className="main-header" ref={headerRef}>
-        <button
-          type="button"
-          className="sidebar-toggle-floating"
-          onClick={() => {
-            hideRailTooltip();
-            setSidebarCollapsed((prev) => !prev);
-          }}
-          onMouseEnter={(event) =>
-            handleRailTooltipMouseEnter(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onMouseLeave={handleRailTooltipMouseLeave}
-          onFocus={(event) =>
-            handleRailTooltipFocus(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          onBlur={(event) =>
-            handleRailTooltipBlur(event, 'sidebar-toggle', sidebarToggleLabel, shortcutText)
-          }
-          aria-label={`${sidebarToggleLabel} (${shortcutText})`}
-          aria-describedby={railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined}
-        >
-          {sidebarCollapsed ? headerIcons.chevronRight : headerIcons.chevronLeft}
-        </button>
-
         <div className="mobile-sidebar-actions">
           <Button
             className="mobile-menu-btn"
@@ -1039,7 +1023,16 @@ export function MainLayout() {
           </Button>
         </div>
 
-        <div className="header-actions floating-actions">
+        {/* lgb: which backend this console talks to, and whether it answers. */}
+        <div className="header-status" data-status={connectionStatus} role="status">
+          <span className="header-status-dot" aria-hidden="true" />
+          <span>{t(CONNECTION_STATUS_KEYS[connectionStatus])}</span>
+          <span className="header-status-host" title={apiBase}>
+            {apiBase.replace(/^https?:\/\//, '')}
+          </span>
+        </div>
+
+        <div className="header-actions">
           <Button
             variant="ghost"
             size="sm"
@@ -1155,7 +1148,13 @@ export function MainLayout() {
               </div>
             )}
           </div>
-          <Button variant="ghost" size="sm" onClick={logout} title={t('header.logout')}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            title={t('header.logout')}
+            aria-label={t('header.logout')}
+          >
             {headerIcons.logout}
           </Button>
         </div>
@@ -1176,7 +1175,7 @@ export function MainLayout() {
         >
           <div className="sidebar-header">
             <div className="sidebar-brand" title={fullBrandName}>
-              <span className="lgb-wordmark">{showSidebarLabels ? 'proxy.letsgobold.dev' : 'p.'}</span>
+              <span className="lgb-wordmark">{showSidebarLabels ? fullBrandName : 'lgb'}</span>
               {showSidebarLabels && (
                 <span className="sidebar-brand-text">
                   <span className="sidebar-brand-title">{abbrBrandName}</span>
@@ -1196,6 +1195,65 @@ export function MainLayout() {
                 {group.items.map((item) => renderNavItem(item))}
               </div>
             ))}
+          </div>
+
+          <div className="sidebar-footer">
+            <button
+              type="button"
+              className="sidebar-toggle-floating"
+              onClick={() => {
+                hideRailTooltip();
+                setSidebarCollapsed((prev) => !prev);
+              }}
+              onMouseEnter={
+                sidebarCollapsed
+                  ? (event) =>
+                      handleRailTooltipMouseEnter(
+                        event,
+                        'sidebar-toggle',
+                        sidebarToggleLabel,
+                        shortcutText
+                      )
+                  : undefined
+              }
+              onMouseLeave={handleRailTooltipMouseLeave}
+              onFocus={
+                sidebarCollapsed
+                  ? (event) =>
+                      handleRailTooltipFocus(
+                        event,
+                        'sidebar-toggle',
+                        sidebarToggleLabel,
+                        shortcutText
+                      )
+                  : undefined
+              }
+              onBlur={
+                sidebarCollapsed
+                  ? (event) =>
+                      handleRailTooltipBlur(
+                        event,
+                        'sidebar-toggle',
+                        sidebarToggleLabel,
+                        shortcutText
+                      )
+                  : undefined
+              }
+              aria-label={`${sidebarToggleLabel} (${shortcutText})`}
+              aria-describedby={
+                railTooltip?.targetID === 'sidebar-toggle' ? NAV_TOOLTIP_ID : undefined
+              }
+            >
+              <span className="nav-icon">{headerIcons.sidebar}</span>
+              {!sidebarCollapsed && (
+                <>
+                  <span className="sidebar-toggle-label">{sidebarToggleLabel}</span>
+                  <kbd className="sidebar-toggle-shortcut" aria-hidden="true">
+                    {shortcutText}
+                  </kbd>
+                </>
+              )}
+            </button>
           </div>
         </aside>
 

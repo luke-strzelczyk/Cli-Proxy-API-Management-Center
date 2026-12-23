@@ -25,6 +25,7 @@
 }
 
 .tabsRow {
+  container: config-tabs / inline-size;
   display: flex;
   min-width: 0;
   border-bottom: 1px solid var(--border-color);

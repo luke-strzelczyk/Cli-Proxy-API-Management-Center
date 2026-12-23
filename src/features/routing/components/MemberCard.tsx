@@ -7,6 +7,7 @@ import type { ProviderBrand } from '@/features/providers/types';
 import { getAuthFileIcon } from '@/features/authFiles/constants';
 import type { ResolvedTheme } from '@/types';
 import type { RouteMember, RoutingMember, RoutingStrategy } from '@/types/routing';
+import { maskEmails } from '@/utils/lgbMask';
 import { formatRoutingDuration } from '../format';
 import styles from './MemberCard.module.scss';
 
@@ -66,6 +67,7 @@ export function MemberCard({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const icon = memberIcon(member, theme);
+  const displayName = maskEmails(member.name); // lgb: never the full address
   const state = route?.state;
 
   useEffect(() => {
@@ -163,8 +165,8 @@ export function MemberCard({
     .join(' ');
 
   const tooltip = [
-    member.name,
-    member.detail,
+    displayName,
+    maskEmails(member.detail),
     state === 'ineligible' ? t('routing.state_ineligible') : '',
     showNoRuntimeState ? t('routing.no_runtime_state') : '',
   ]
@@ -195,7 +197,7 @@ export function MemberCard({
         <button
           type="button"
           className={styles.handle}
-          aria-label={t('routing.drag_handle', { name: member.name })}
+          aria-label={t('routing.drag_handle', { name: displayName })}
           onKeyDown={handleHandleKeyDown}
         >
           <IconGripVertical size={14} />
@@ -207,12 +209,12 @@ export function MemberCard({
           provider={member.kind === 'credential' ? member.family : undefined}
           src={icon}
         >
-          <span>{member.name.charAt(0).toUpperCase()}</span>
+          <span>{displayName.charAt(0).toUpperCase()}</span>
         </ProviderArtwork>
       </span>
 
       <span className={styles.body}>
-        <span className={styles.name}>{member.name}</span>
+        <span className={styles.name}>{displayName}</span>
         <span className={styles.kind}>
           {kindLabel}
           {showWeight ? (
@@ -234,7 +236,7 @@ export function MemberCard({
           ref={menuButtonRef}
           type="button"
           className={styles.menuButton}
-          aria-label={t('routing.member_actions', { name: member.name })}
+          aria-label={t('routing.member_actions', { name: displayName })}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           aria-controls={menuOpen ? menuId : undefined}

@@ -9,51 +9,23 @@
   overflow: hidden;
   background: var(--login-bg);
   color: var(--text-primary);
-
-  // 移动端顶部点阵横幅的高度
-  --hero-band: clamp(200px, 38dvh, 340px);
 }
 
-.brandPanel {
-  position: relative;
-  flex: 1.15 1 0;
-  min-width: 0;
-  height: 100%;
-  overflow: hidden;
-
-  // 移动端：点阵收为页面顶部的横幅，铺在品牌栏之后、向下淡入底色，表单在其下方
-  @media (max-width: $breakpoint-mobile) {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 0;
-    height: var(--hero-band);
-    pointer-events: none;
-  }
-}
-
+// lgb: one centred column on the paper canvas: the name in type, then the card. The upstream
+// split view with the animated dot field is not rendered.
 .formPanel {
   flex: 1 1 0;
-  min-width: min(400px, 100%);
-  max-width: 640px;
+  min-width: 0;
   height: 100%;
   min-height: 0;
-  display: grid;
-  // 列必须允许收缩到 0，否则长文案/固定宽度控件会把列撑出面板
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  padding: clamp(20px, 3.5vh, 36px) clamp(24px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-
-  @media (max-width: $breakpoint-mobile) {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    max-width: none;
-    padding: 20px 24px;
-  }
 }
 
 @keyframes chromeFade {
@@ -65,40 +37,24 @@
   }
 }
 
+// Auto margins above the name and below the card centre the pair, and fall to zero on short
+// screens so nothing is pushed out of reach.
 .topBar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 32px;
+  width: 100%;
+  max-width: 400px;
+  margin-top: auto;
+  padding-bottom: 20px;
   animation: chromeFade 400ms ease 120ms both;
 }
 
 .brandMark {
-  display: inline-flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 10px;
   min-width: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--text-primary);
-  white-space: nowrap;
 }
 
 .brandName {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.brandLogo {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  object-fit: cover;
-  flex-shrink: 0;
+  font-size: 15px;
 }
 
 .languageSelect {
@@ -152,23 +108,38 @@
 }
 
 .main {
-  // 固定在 1fr 行：启动页不渲染顶栏时也能占满剩余高度
-  grid-row: 2;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 0 32px;
+  width: 100%;
+  margin-bottom: auto;
+
+  // No name above the splash: it carries its own.
+  &:first-child {
+    margin-top: auto;
+  }
 }
 
-// 自动外边距在矮屏归零，避免居中内容向上溢出到不可滚动区域。
 .column {
-  width: 100%;
-  max-width: 360px;
-  margin-block: auto;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 24px 20px;
+  }
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: headingRise 480ms var(--ease-out-strong) 160ms both;
 }
 
 @keyframes headingRise {
@@ -184,50 +155,18 @@
 
 .title {
   margin: 0;
-  animation: headingRise 480ms var(--ease-out-strong) 160ms both;
-  font-size: clamp(26px, 2.2vw, 32px);
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
-@media (max-height: 680px) {
-  .column {
-    gap: 24px;
-  }
-
-  .main {
-    padding: 16px 0;
-  }
-}
-
-@media (max-height: 560px) {
-  .title {
-    font-size: 24px;
-  }
-}
-
-// 移动端：表单落在顶部点阵横幅下缘附近，点阵在标题之上，不压住输入区。
-// 放在矮屏规则之后以覆盖其 padding；极矮屏（<560px）直接从顶部排布，交给滚动兜底。
-@media (max-width: $breakpoint-mobile) and (min-height: 560px) {
-  .main {
-    padding-top: calc(var(--hero-band) - 128px);
-  }
-}
-
-@media (max-height: 440px) {
-  .formPanel {
-    padding-block: 12px;
-  }
-
-  .main {
-    padding: 8px 0;
-  }
-
-  .column {
-    gap: 16px;
-  }
+.subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 // 时长与 useLoginTransitionStore 的 exit 保持一致（320ms / 减少动效 150ms）
@@ -247,7 +186,6 @@
 }
 
 .container[data-phase='exiting'] {
-  .brandPanel,
   .topBar {
     animation: exitToBase 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
@@ -257,7 +195,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .brandPanel,
     .topBar,
     .main > * {
       animation: exitToBase 150ms ease both;
@@ -343,7 +280,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .topBar,
-  .title,
+  .heading,
   .splash {
     animation-name: chromeFade;
     animation-duration: 200ms;

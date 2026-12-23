@@ -6,6 +6,8 @@ import { animate } from 'motion/mini';
  * 与 PageTransition 保持同一套自定义 easing 写法。
  */
 const REVEAL_DISTANCE = 24;
+/** Fixed, not a share of the viewport: at 12% of a tall window the last section never revealed. */
+const REVEAL_ROOT_MARGIN = '0px 0px -48px 0px';
 const REVEAL_DURATION = 0.45;
 const COUNT_UP_DURATION = 900;
 /** 分组入场的级差与总预算：级差再大也不许整组拖过 360ms */
@@ -64,7 +66,7 @@ export function useRevealOnScroll<T extends HTMLElement>(delaySeconds = 0) {
           void animation.finished.then(clearInlineState).catch(() => undefined);
         });
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.05 }
+      { rootMargin: REVEAL_ROOT_MARGIN, threshold: 0.05 }
     );
 
     observer.observe(element);
@@ -151,7 +153,7 @@ export function useRevealGroup<T extends HTMLElement>(baseDelaySeconds = 0) {
         });
       },
       // threshold 0：容器高于视口约 20 倍时永远达不到 5% 可见，子项会一直停在 opacity 0。
-      { rootMargin: '0px 0px -12% 0px', threshold: 0 }
+      { rootMargin: REVEAL_ROOT_MARGIN, threshold: 0 }
     );
 
     observer.observe(container);

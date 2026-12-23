@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { useRevealGroup } from '@/hooks/motion';
 import { useAuthStore, useThemeStore } from '@/stores';
 import iconVertex from '@/assets/icons/vertex.svg';
-import iconCodex from '@/assets/icons/codex.svg';
+import iconOpenaiLight from '@/assets/icons/openai-light.svg';
+import iconOpenaiDark from '@/assets/icons/openai-dark.svg';
 import { KIMI_DISPLAY_NAME } from '@/features/providers/kimi';
 import { OAuthHeader } from './components/OAuthHeader';
 import { LoginProxyField } from './components/LoginProxyField';
@@ -227,7 +228,7 @@ export function OAuthPage() {
           <ProviderTile
             label={t('siwc.bind')}
             caption={t('siwc.tile_caption')}
-            icon={iconCodex}
+            icon={resolvedTheme === 'dark' ? iconOpenaiDark : iconOpenaiLight}
             index={regularCards.length + tileIndexOffset + 1}
             onOpen={openSiwc}
           />

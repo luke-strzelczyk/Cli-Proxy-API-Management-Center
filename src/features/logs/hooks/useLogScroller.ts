@@ -38,6 +38,25 @@ const readLogRows = (node: HTMLDivElement): LogRow[] => {
   });
 };
 
+/**
+ * lgb: the tail is pinned to the bottom, so the panel's top edge falls anywhere inside a row and
+ * cuts it. Returns the padding below the last line that moves the cut row fully out of view.
+ */
+export const getLogTailPadding = (rows: readonly LogRow[], viewportHeight: number): number => {
+  const cut = rows.find((row) => row.offset < -0.5 && row.bottom > 0.5);
+  // A row taller than half the panel (a wrapped stack trace) is content, not a sliver.
+  return cut && cut.bottom <= viewportHeight / 2 ? Math.ceil(cut.bottom) : 0;
+};
+
+const pinToTail = (node: HTMLDivElement) => {
+  node.style.setProperty('--log-tail-padding', '0px');
+  node.scrollTop = node.scrollHeight;
+  const padding = getLogTailPadding(readLogRows(node), node.clientHeight);
+  if (padding === 0) return;
+  node.style.setProperty('--log-tail-padding', `${padding}px`);
+  node.scrollTop = node.scrollHeight;
+};
+
 export const isNearBottom = (node: HTMLDivElement | null) => {
   if (!node) return true;
   return node.scrollHeight - node.scrollTop - node.clientHeight <= 24;
@@ -107,7 +126,7 @@ export function useLogScroller(options: UseLogScrollerOptions): UseLogScrollerRe
     });
     const node = logViewerRef.current;
     if (node) {
-      node.scrollTop = node.scrollHeight;
+      pinToTail(node);
       lastScrollTopRef.current = node.scrollTop;
     }
   }, [setLogState]);
@@ -141,7 +160,9 @@ export function useLogScroller(options: UseLogScrollerOptions): UseLogScrollerRe
     (e: UIEvent<HTMLDivElement>) => {
       const node = e.currentTarget;
       const rows = readLogRows(node);
-      const movedUp = node.scrollTop < lastScrollTopRef.current;
+      // A panel that grew clamps scrollTop too, but lands exactly on the end; a reader never does.
+      const atEnd = node.scrollHeight - node.scrollTop - node.clientHeight <= 1;
+      const movedUp = node.scrollTop < lastScrollTopRef.current && !atEnd;
       if (movedUp && followingRef.current) {
         pendingScrollToBottomRef.current = false;
         followingRef.current = false;
@@ -178,7 +199,7 @@ export function useLogScroller(options: UseLogScrollerOptions): UseLogScrollerRe
     const prepend = pendingPrependScrollRef.current;
     if (followingRef.current || pendingScrollToBottomRef.current) {
       if (!loading) {
-        node.scrollTop = node.scrollHeight;
+        pinToTail(node);
         pendingScrollToBottomRef.current = false;
       }
       newestIdRef.current = newestId;
@@ -215,6 +236,21 @@ export function useLogScroller(options: UseLogScrollerOptions): UseLogScrollerRe
     wrapLogs,
     isFollowing,
   ]);
+
+  // A resized panel (rotation, sidebar, fullscreen) cuts at a new place. Re-pin while following;
+  // recording the position keeps the resulting scroll event from reading as "the user moved up".
+  const hasRows = filteredLineCount > 0;
+  useEffect(() => {
+    const node = logViewerRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (!followingRef.current) return;
+      pinToTail(node);
+      lastScrollTopRef.current = node.scrollTop;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasRows]);
 
   const tryAutoLoadMoreUntilScrollable = useCallback(() => {
     const node = logViewerRef.current;

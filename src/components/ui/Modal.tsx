@@ -22,7 +22,7 @@ interface ModalProps {
   closeDisabled?: boolean;
 }
 
-const CLOSE_ANIMATION_DURATION = 350;
+const CLOSE_ANIMATION_DURATION = 160;
 
 export function Modal({
   open,
@@ -40,7 +40,6 @@ export function Modal({
   const [isClosing, setIsClosing] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
   const getFocusableElements = useCallback(() => {
@@ -118,14 +117,17 @@ export function Modal({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const focusTimer = window.setTimeout(() => {
-      const firstFocusable = getFocusableElements()[0];
-      (firstFocusable ?? closeButtonRef.current ?? modalRef.current)?.focus();
+      // Focus the dialog itself: its title is announced, and Tab still starts at the close button.
+      // Focusing that button outright painted a focus ring on it every time a dialog opened.
+      const modal = modalRef.current;
+      if (!modal || modal.contains(document.activeElement)) return;
+      modal.focus();
     }, 0);
 
     return () => {
       window.clearTimeout(focusTimer);
     };
-  }, [getFocusableElements, open]);
+  }, [open]);
 
   useEffect(() => {
     if (open || isVisible) return;
@@ -192,7 +194,6 @@ export function Modal({
         tabIndex={-1}
       >
         <button
-          ref={closeButtonRef}
           type="button"
           className="modal-close-floating"
           onClick={closeDisabled ? undefined : handleClose}

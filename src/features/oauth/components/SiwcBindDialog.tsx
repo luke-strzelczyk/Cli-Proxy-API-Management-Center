@@ -2,10 +2,12 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/Modal';
 import { IconExternalLink, IconLoader2 } from '@/components/ui/icons';
-import iconCodex from '@/assets/icons/codex.svg';
+import iconOpenaiLight from '@/assets/icons/openai-light.svg';
+import iconOpenaiDark from '@/assets/icons/openai-dark.svg';
 import { authFilesApi } from '@/services/api/authFiles';
 import { captureSiwcBindingApi, oauthApi, type SiwcBindResponse } from '@/services/api/oauth';
 import { useAuthStore } from '@/stores/useAuthStore';
+import { useThemeStore } from '@/stores/useThemeStore';
 import type { AuthFileItem } from '@/types';
 import { formatDateTimeValue } from '@/utils/format';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
@@ -42,6 +44,7 @@ export interface SiwcBindDialogProps {
  */
 export function SiwcBindDialog({ open, onClose, onViewAuthFiles }: SiwcBindDialogProps) {
   const { t, i18n } = useTranslation();
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const [targets, setTargets] = useState<AuthFileItem[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [name, setName] = useState('');
@@ -218,7 +221,7 @@ export function SiwcBindDialog({ open, onClose, onViewAuthFiles }: SiwcBindDialo
         <DialogTitle
           title={t('siwc.title')}
           caption={`Codex · ${t('auth_login.method_browser')}`}
-          icon={iconCodex}
+          icon={resolvedTheme === 'dark' ? iconOpenaiDark : iconOpenaiLight}
         />
       }
       footer={

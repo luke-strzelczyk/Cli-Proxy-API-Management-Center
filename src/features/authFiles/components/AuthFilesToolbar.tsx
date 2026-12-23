@@ -6,14 +6,8 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { CardLayoutSwitch } from '@/components/ui/CardLayoutSwitch';
 import type { CardLayout } from '@/components/ui/cardLayout';
 import { IconSearch, IconSlidersHorizontal, IconTrash2 } from '@/components/ui/icons';
-import {
-  MAX_CARD_PAGE_SIZE,
-  MIN_CARD_PAGE_SIZE,
-} from '@/features/authFiles/constants';
-import type {
-  AuthFilesSortMode,
-  AuthFilesStatusFilterMode,
-} from '@/features/authFiles/uiState';
+import { MAX_CARD_PAGE_SIZE, MIN_CARD_PAGE_SIZE } from '@/features/authFiles/constants';
+import type { AuthFilesSortMode, AuthFilesStatusFilterMode } from '@/features/authFiles/uiState';
 import styles from './AuthFilesToolbar.module.scss';
 
 export type AuthFilesToolbarProps = {
@@ -37,7 +31,7 @@ export type AuthFilesToolbarProps = {
 };
 
 /**
- * 工作区工具栏：搜索 · 状态分段 · 排序 · 显示设置 popover。
+ * 工作区工具栏：搜索 · 状态分段 · 排序 · 布局切换 · 显示设置 popover（每页数量）。
  * 「删除筛选结果」放在工具栏最右端——与限定它作用域的过滤器相邻（映射原则）。
  */
 export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
@@ -94,6 +88,7 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t('auth_files.search_placeholder')}
           aria-label={t('auth_files.search_label')}
+          title={t('auth_files.search_label')}
           rightElement={<IconSearch className={styles.searchIcon} size={16} />}
         />
       </div>
@@ -132,6 +127,8 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
         />
       </div>
 
+      <CardLayoutSwitch value={layout} onChange={onLayoutChange} />
+
       <div className={styles.display} ref={displaySettingsRef}>
         <button
           type="button"
@@ -139,7 +136,7 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
           aria-expanded={displaySettingsOpen}
           aria-controls="auth-files-display-settings"
           title={t('auth_files.display_options_label')}
-        onClick={() => setDisplaySettingsOpen((open) => !open)}
+          onClick={() => setDisplaySettingsOpen((open) => !open)}
         >
           <IconSlidersHorizontal size={15} />
           <span>{t('auth_files.display_options_label')}</span>
@@ -165,10 +162,6 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
                   }
                 }}
               />
-            </div>
-            <div className={styles.popoverRow}>
-              <span>{t('card_layout.label')}</span>
-              <CardLayoutSwitch value={layout} onChange={onLayoutChange} />
             </div>
           </div>
         )}

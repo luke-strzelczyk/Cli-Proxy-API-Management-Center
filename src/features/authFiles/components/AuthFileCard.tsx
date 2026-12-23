@@ -22,7 +22,6 @@ import {
   formatModified,
   getAuthFileStatusMessage,
   hasAuthFileStatusWarning,
-  getTypeColor,
   getTypeLabel,
   isRuntimeOnlyAuthFile,
   normalizeProviderKey,
@@ -35,6 +34,7 @@ import { resolveAuthFileQuotaType } from '@/features/authFiles/logic';
 import type { AuthFileStatusBarData } from '@/features/authFiles/hooks/useAuthFilesStatusBarCache';
 import { AuthFileQuotaSection } from '@/features/authFiles/components/AuthFileQuotaSection';
 import { AuthFileCooldownSection } from './AuthFileCooldownSection';
+import { ProviderMark } from './ProviderMark';
 import { getSiwcBindingStatus, supportsSiwcBinding } from '@/features/oauth/siwcBinding';
 import { SiwcStatusBadge } from '@/features/oauth/components/SiwcStatusBadge';
 import styles from './AuthFileCard.module.scss';
@@ -42,6 +42,8 @@ import styles from './AuthFileCard.module.scss';
 export type AuthFileCardProps = {
   file: AuthFileItem;
   compact: boolean;
+  /** Full-width row (Rows layout) instead of a card. */
+  rows?: boolean;
   selected: boolean;
   resolvedTheme: ResolvedTheme;
   disableControls: boolean;
@@ -68,6 +70,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const {
     file,
     compact,
+    rows = false,
     selected,
     resolvedTheme,
     disableControls,
@@ -95,7 +98,6 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const showManualRefreshButton = !isRuntimeOnly && supportsAuthFileManualRefresh(providerKey);
   const isManualRefreshing = manualRefreshing[getAuthFileRefreshKey(file)] === true;
   const typeLabel = getTypeLabel(t, providerKey);
-  const typeColor = getTypeColor(providerKey, resolvedTheme);
 
   const quotaType = resolveAuthFileQuotaType(file, quotaFilterType);
   const showQuotaLayout = Boolean(quotaType) && !isRuntimeOnly && !compact;
@@ -132,6 +134,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
   const cardClasses = [
     styles.card,
     compact ? styles.cardCompact : '',
+    rows ? styles.row : '',
     selected ? styles.cardSelected : '',
     file.disabled === true ? styles.cardDisabled : '',
     mountEntranceDelayMs != null ? styles.cardEnter : '',
@@ -145,134 +148,130 @@ export function AuthFileCard(props: AuthFileCardProps) {
 
   return (
     <article className={cardClasses} style={cardStyle}>
-      <header className={styles.head}>
-        {!isRuntimeOnly && (
-          <SelectionCheckbox
-            checked={selected}
-            onChange={() => onToggleSelect(file.name)}
-            className={styles.selection}
-            ariaLabel={t('auth_files.card_select', { name: maskEmails(file.name) })}
-            title={t('auth_files.card_select', { name: maskEmails(file.name) })}
+      <div className={styles.identityZone}>
+        <header className={styles.head}>
+          {!isRuntimeOnly && (
+            <SelectionCheckbox
+              checked={selected}
+              onChange={() => onToggleSelect(file.name)}
+              className={styles.selection}
+              ariaLabel={t('auth_files.card_select', { name: maskEmails(file.name) })}
+              title={t('auth_files.card_select', { name: maskEmails(file.name) })}
+            />
+          )}
+          <ProviderMark
+            provider={providerKey}
+            label={typeLabel}
+            resolvedTheme={resolvedTheme}
+            className={styles.providerMark}
           />
-        )}
-        <h3 className={styles.identity}>
-          <span
-            className={styles.providerBadge}
-            style={{
-              backgroundColor: typeColor.bg,
-              color: typeColor.text,
-              ...(typeColor.border ? { border: typeColor.border } : {}),
-            }}
-          >
-            {typeLabel}
-          </span>
-          <span
-            className={`${styles.account} ${identity.kind === 'fileName' ? styles.accountMono : ''}`}
-            title={identity.primary}
-          >
-            {identity.primary}
-          </span>
-        </h3>
-        {isRuntimeOnly && (
-          <span className={styles.runtimeLabel}>{t('auth_files.type_virtual')}</span>
-        )}
-      </header>
-
-      {identity.secondary && (
-        <p className={styles.fileName} title={identity.fullName}>
-          {identity.secondary}
-        </p>
-      )}
-
-      {!compact && noteValue && (
-        <p className={styles.note} title={noteValue}>
-          {noteValue}
-        </p>
-      )}
-
-      {rawStatusMessage && hasStatusWarning && (
-        <div className={styles.warning} title={rawStatusMessage}>
-          <IconInfo className={styles.warningIcon} size={14} />
-          <span>{rawStatusMessage}</span>
-        </div>
-      )}
-
-      <AuthFileCooldownSection
-        snapshot={file.cooldownSnapshot}
-        resetting={isCooldownResetting}
-        resetDisabled={
-          disableControls ||
-          statusUpdating[getAuthFileRefreshKey(file)] === true ||
-          isManualRefreshing
-        }
-        onReset={authIndexKey ? () => onCooldownReset(file) : undefined}
-      />
-
-      <div className={styles.health}>
-        <div className={styles.healthHead}>
-          <span className={styles.healthLabel}>{t('auth_files.card_requests')}</span>
-          <span className={styles.healthCounts}>
+          <h3 className={styles.identity}>
             <span
-              className={`${styles.countOk} ${successCount > 0 ? styles.countLive : ''}`}
-              title={t('stats.success')}
+              className={`${styles.account} ${identity.kind === 'fileName' ? styles.accountMono : ''}`}
+              title={identity.primary}
             >
-              {t('stats.success')} {successCount}
+              {identity.primary}
             </span>
-            <span
-              className={`${styles.countFail} ${failureCount > 0 ? styles.countLive : ''}`}
-              title={t('stats.failure')}
-            >
-              {t('stats.failure')} {failureCount}
-            </span>
-          </span>
-        </div>
-        <ProviderStatusBar statusData={statusData} styles={styles} />
-      </div>
+          </h3>
+          {isRuntimeOnly && (
+            <span className={styles.runtimeLabel}>{t('auth_files.type_virtual')}</span>
+          )}
+        </header>
 
-      <div className={styles.metaRow}>
-        <span title={t('auth_files.file_size')}>{file.size ? formatFileSize(file.size) : '-'}</span>
-        <span className={styles.metaDivider} aria-hidden="true">
-          ·
-        </span>
-        <span title={t('auth_files.file_modified')}>{formatModified(file)}</span>
-        {priorityValue !== undefined && (
-          <>
-            <span className={styles.metaDivider} aria-hidden="true">
-              ·
+        <p className={styles.source}>
+          <span className={styles.provider}>{typeLabel}</span>
+          {identity.secondary && (
+            <span className={styles.fileName} title={identity.fullName}>
+              {identity.secondary}
             </span>
+          )}
+        </p>
+
+        {!compact && noteValue && (
+          <p className={styles.note} title={noteValue}>
+            {noteValue}
+          </p>
+        )}
+
+        {rawStatusMessage && hasStatusWarning && (
+          <div className={styles.warning} title={maskEmails(rawStatusMessage)}>
+            <IconInfo className={styles.warningIcon} size={14} />
+            <span>{maskEmails(rawStatusMessage)}</span>
+          </div>
+        )}
+
+        <AuthFileCooldownSection
+          snapshot={file.cooldownSnapshot}
+          resetting={isCooldownResetting}
+          resetDisabled={
+            disableControls ||
+            statusUpdating[getAuthFileRefreshKey(file)] === true ||
+            isManualRefreshing
+          }
+          onReset={authIndexKey ? () => onCooldownReset(file) : undefined}
+        />
+
+        <div className={styles.metaRow}>
+          {priorityValue !== undefined && (
             <span className={styles.metaPriority} title={t('auth_files.priority_hint')}>
               <span className={styles.metaMetricLabel}>{t('auth_files.priority_display')}</span>
               <span>{priorityValue}</span>
             </span>
-          </>
-        )}
-        {weightValue !== undefined && (
-          <>
-            <span className={styles.metaDivider} aria-hidden="true">
-              ·
-            </span>
+          )}
+          {weightValue !== undefined && (
             <span className={styles.metaWeight} title={t('auth_files.weight_tooltip')}>
               <span className={styles.metaMetricLabel}>{t('auth_files.weight_display')}</span>
               <span>{weightValue}</span>
             </span>
-          </>
+          )}
+          <span title={t('auth_files.file_size')}>
+            {file.size ? formatFileSize(file.size) : '-'}
+          </span>
+          <span title={t('auth_files.file_modified')}>{formatModified(file)}</span>
+        </div>
+
+        {supportsSiwcBinding(file) && (
+          <div className={styles.siwcRow}>
+            <SiwcStatusBadge status={getSiwcBindingStatus(file)} />
+            {siwcExpires && (
+              <span className={styles.siwcExpires} title={file.siwcExpiresAt}>
+                {t('siwc.expires', { date: siwcExpires })}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
-      {supportsSiwcBinding(file) && (
-        <div className={styles.siwcRow}>
-          <SiwcStatusBadge status={getSiwcBindingStatus(file)} />
-          {siwcExpires && (
-            <span className={styles.siwcExpires} title={file.siwcExpiresAt}>
-              {t('siwc.expires', { date: siwcExpires })}
+      <div className={styles.usageZone}>
+        {showQuotaLayout && quotaType && (
+          <AuthFileQuotaSection
+            file={file}
+            quotaType={quotaType}
+            disableControls={disableControls}
+            rows={rows}
+          />
+        )}
+        <div className={styles.health}>
+          <div className={styles.healthHead}>
+            <span className={styles.healthLabel}>{t('auth_files.card_requests')}</span>
+            <span className={styles.healthCounts}>
+              <span
+                className={`${styles.countOk} ${successCount > 0 ? styles.countLive : ''}`}
+                title={t('stats.success')}
+              >
+                {t('stats.success')} {successCount}
+              </span>
+              <span
+                className={`${styles.countFail} ${failureCount > 0 ? styles.countLive : ''}`}
+                title={t('stats.failure')}
+              >
+                {t('stats.failure')} {failureCount}
+              </span>
             </span>
-          )}
+          </div>
+          <ProviderStatusBar statusData={statusData} styles={styles} />
         </div>
-      )}
-
-      {showQuotaLayout && quotaType && (
-        <AuthFileQuotaSection file={file} quotaType={quotaType} disableControls={disableControls} />
-      )}
+      </div>
 
       <footer className={styles.actions}>
         <div className={styles.actionsMain}>
@@ -281,11 +280,12 @@ export function AuthFileCard(props: AuthFileCardProps) {
               variant="secondary"
               size="sm"
               onClick={() => onShowModels(file)}
+              className={styles.modelsButton}
               title={t('auth_files.models_button')}
               disabled={disableControls}
             >
-              <IconModelCluster size={14} />
-              {t('auth_files.models_button')}
+              <IconModelCluster size={15} />
+              <span className={styles.modelsLabel}>{t('auth_files.models_button')}</span>
             </Button>
           )}
           {!isRuntimeOnly && (

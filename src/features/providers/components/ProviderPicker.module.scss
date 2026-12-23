@@ -2,7 +2,7 @@
 
 /* ============================================================
  * 添加提供商目录
- * 快速接入合作方是「精选卡」：独立的暖色分区、协议一览、接入 + 注册；
+ * 快速接入合作方是「精选卡」：发丝框分区、协议一览、接入 + 注册；
  * 官方 / 自定义是安静的瓷砖。所有新增都从这里出发。
  * ============================================================ */
 
@@ -20,19 +20,11 @@
   min-width: 0;
 }
 
-/* 精选分区：极淡的暖色纸面把合作方从目录里托起来，不靠高饱和色抢眼 */
+/* 精选分区：只用发丝框归组，与官方 / 自定义同一纸面 */
 .sectionFeatured {
   padding: 16px;
   margin: -4px -4px 0;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--amber-color) 22%, var(--border-color));
-  background:
-    radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in srgb, var(--amber-color) 9%, transparent),
-      transparent 60%
-    ),
-    color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+  border: 1px solid var(--border-color);
 }
 
 .heading {
@@ -57,9 +49,8 @@
   line-height: 1.6;
   padding: 0 8px;
   border-radius: $radius-full;
-  color: var(--amber-text);
-  background: var(--amber-10);
-  border: 1px solid var(--amber-30);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
 }
 
 /* ---------- 精选卡 ---------- */
@@ -90,7 +81,6 @@
 @media (hover: hover) and (pointer: fine) {
   .feature:hover {
     border-color: var(--border-hover);
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--text-primary) 7%, transparent);
   }
 }
 
@@ -341,6 +331,15 @@
     width: 100%;
     padding-left: 54px;
     gap: 12px;
+  }
+
+  /* Here the actions already sit in the text column. */
+  .pickerPage .sectionFeatured .featureActions {
+    padding-left: 0;
+  }
+
+  .pickerPage .sectionFeatured {
+    padding: 14px;
   }
 }
 

@@ -14,6 +14,8 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  @include overflow-fade;
 }
 
 .tab {
@@ -89,6 +91,14 @@
 
   .tabActive & {
     color: var(--text-primary);
+  }
+}
+
+/* All seven labels fit one row beside the open sidebar once the glyphs step aside; the section
+   heading right below repeats the glyph. Phones scroll, so there the glyphs stay. */
+@container config-tabs (min-width: 720px) and (max-width: 1320px) {
+  .tabGlyph {
+    display: none;
   }
 }
 

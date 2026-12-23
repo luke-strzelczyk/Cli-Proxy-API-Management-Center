@@ -78,7 +78,9 @@ describe('routing board rendering', () => {
     expect(html).toContain('备用 1');
     expect(html).toContain('正在承接请求');
     expect(html).toContain('整层不可用时转入下一层');
-    expect(html).toContain('main@example.com');
+    // lgb: addresses are masked everywhere on the board (name, tooltip, accessible labels).
+    expect(html).toContain('m•••@e•••.com');
+    expect(html).not.toContain('main@example.com');
     expect(html).toContain('aria-haspopup="menu"');
     // Runtime-only credentials show a lock instead of a drag handle and are not draggable.
     expect(html).toMatch(/draggable="false"[^>]*data-member-key="cred:runtime"/);

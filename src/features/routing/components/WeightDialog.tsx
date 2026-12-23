@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import type { RoutingMember, RoutingStrategy } from '@/types/routing';
+import { maskEmails } from '@/utils/lgbMask';
 import { ROUTING_WEIGHT_MAX, clampWeight } from '../logic';
 import styles from '../RoutingPage.module.scss';
 
@@ -46,7 +47,7 @@ export function WeightDialog({
     <Modal
       open={open}
       onClose={onClose}
-      title={t('routing.weight_title', { name: member.name })}
+      title={t('routing.weight_title', { name: maskEmails(member.name) })}
       width={440}
       footer={
         <>
@@ -64,7 +65,7 @@ export function WeightDialog({
       <div className={styles.weightList}>
         {member.weights.map((slot, index) => (
           <label key={slot.index} className={styles.weightRow}>
-            <span className={styles.weightLabel}>{slot.label}</span>
+            <span className={styles.weightLabel}>{maskEmails(slot.label)}</span>
             <input
               type="number"
               inputMode="numeric"

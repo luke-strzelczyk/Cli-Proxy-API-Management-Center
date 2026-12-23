@@ -26,6 +26,17 @@ export function providerLabel(id: string, unknownLabel: string): string {
   return PROVIDER_LABELS[id] ?? id.charAt(0).toUpperCase() + id.slice(1);
 }
 
+/**
+ * Server version as shown to people. Only a bare number gets a `v`: a build already named
+ * `v1.2.3` or `lgb-v0.4.1` would otherwise read `vlgb-v0.4.1`.
+ */
+export function formatServerVersion(version: string | null | undefined): string | null {
+  const trimmed = version?.trim() ?? '';
+  if (!trimmed) return null;
+  const bare = trimmed.replace(/^v+(?=\d)/i, '');
+  return /^\d/.test(bare) ? `v${bare}` : trimmed;
+}
+
 export interface WindowParts {
   hours: number;
   minutes: number;

@@ -92,7 +92,9 @@
     "error_legacy_backend": "Этот сервер поддерживает Management API v0, но не v8. Обновите CLIProxyAPI до v8 или новее, чтобы использовать эту страницу управления.",
     "error_server": "Backend не смог обработать запрос управления, проверьте журналы сервера",
     "error_cors": "Блокировка CORS, проверьте конфигурацию сервера",
-    "error_ssl": "Ошибка проверки SSL/TLS сертификата"
+    "error_ssl": "Ошибка проверки SSL/TLS сертификата",
+    "title": "Вход",
+    "subtitle": "Учётные данные, квоты и маршрутизация этого прокси."
   },
   "header": {
     "refresh_all": "Обновить всё",
@@ -112,7 +114,7 @@
     "plugins": "Плагины",
     "config_management": "Панель конфигурации",
     "logs": "Просмотр логов",
-    "system_info": "Информация системы"
+    "system_info": "Система"
   },
   "nav_groups": {
     "operate": "Работа",
@@ -319,8 +321,8 @@
     "pagination_prev": "Предыдущая",
     "pagination_next": "Следующая",
     "pagination_info": "Страница {{current}} / {{total}} · {{count}} файлов",
-    "search_label": "Поиск учётных данных по имени, аккаунту, типу, провайдеру или сообщению об ошибке",
-    "search_placeholder": "Поиск по имени, аккаунту, типу, провайдеру или ошибке (403, 429, invalid). Поддерживается *",
+    "search_label": "Поиск учётных данных по имени, аккаунту, типу, провайдеру или ошибке (403, 429, invalid). Поддерживается *",
+    "search_placeholder": "Поиск: файл, провайдер, ошибка…",
     "problem_filter_label": "Фильтр статуса",
     "problem_filter_all": "Все",
     "problem_filter_enabled": "Вкл.",
@@ -436,7 +438,15 @@
     "quota_refresh_single": "Обновить квоту",
     "quota_refresh_hint": "Обновить квоту только для этих учётных данных",
     "quota_refresh_success": "Квота для \"{{name}}\" обновлена",
-    "quota_refresh_failed": "Не удалось обновить квоту для \"{{name}}\": {{message}}"
+    "quota_refresh_failed": "Не удалось обновить квоту для \"{{name}}\": {{message}}",
+    "quota_refresh_all": "Обновить квоты",
+    "quota_refresh_all_hint": "Загрузить квоты для учётных данных на этой странице",
+    "health_label": "Состояние учётных данных",
+    "health_live": "Недавний трафик",
+    "health_idle": "Без трафика",
+    "health_warning": "Предупреждение",
+    "health_problem": "Недоступно",
+    "health_disabled": "Отключено"
   },
   "antigravity_subscription": {
     "plan_unknown": "Неизвестно",
@@ -1648,6 +1658,7 @@
   },
   "card_layout": {
     "label": "Раскладка карточек",
+    "rows": "Список",
     "even": "Ровные ряды",
     "stacked": "Стопкой",
     "compact": "Компактно",
@@ -1873,6 +1884,11 @@
     "invalid_enum": "Выберите одно из объявленных значений enum"
   },
   "plugin_store": {
+    "pagination_label": "Страницы магазина",
+    "pagination_range": "Показано {{from}}–{{to}} из {{items}}",
+    "pagination_info": "Страница {{current}} из {{total}}",
+    "pagination_prev": "Предыдущая",
+    "pagination_next": "Следующая",
     "description_show_more": "Показать больше",
     "description_show_less": "Свернуть",
     "source_name": "Источник: {{source}}",

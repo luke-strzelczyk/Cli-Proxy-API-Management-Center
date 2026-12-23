@@ -314,20 +314,19 @@
 
 /* ---------- 代理 URL 的赞助跳转（渲染在行的 aside 槽，常驻可见） ---------- */
 
-/* 与正文融为一体的高亮链接：同字号，复用全站金色（amber）badge 配方，hover 底色加深。 */
+/* lgb: a quiet hairline chip in the text colour; hover darkens the border. */
 .fieldSponsorLink {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 5px;
-  border: 1px solid var(--amber-30);
-  border-radius: 5px;
-  background: var(--amber-10);
-  color: var(--amber-text);
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-primary);
   font-weight: 600;
   text-decoration: none;
   vertical-align: baseline;
-  transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
+  transition: border-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
   &:hover {
     text-decoration: none;
@@ -336,7 +335,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .fieldSponsorLink:hover {
-    background: var(--amber-30);
+    border-color: var(--border-hover);
   }
 }
 

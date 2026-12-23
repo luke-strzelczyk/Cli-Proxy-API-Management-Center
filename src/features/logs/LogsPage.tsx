@@ -47,6 +47,7 @@ import { errorLogViewerReducer } from './model/errorLogViewer';
 import { shouldExitLogFullscreen } from './model/logFullscreen';
 import { useLogFilters } from './hooks/useLogFilters';
 import { isNearBottom, useLogScroller } from './hooks/useLogScroller';
+import { splitLogTimestamp } from './model/logParsing';
 import styles from './LogsPage.module.scss';
 
 const INITIAL_DISPLAY_LINES = INITIAL_VISIBLE_LINES;
@@ -813,6 +814,7 @@ export function LogsPage() {
                         if (line.level === 'warn') rowClassNames.push(styles.rowWarn);
                         if (line.level === 'error' || line.level === 'fatal')
                           rowClassNames.push(styles.rowError);
+                        const { date, time } = splitLogTimestamp(line.timestamp ?? '');
                         return (
                           <div
                             key={line.id}
@@ -825,7 +827,10 @@ export function LogsPage() {
                               defaultValue: 'Double-click to copy',
                             })}
                           >
-                            <div className={styles.timestamp}>{line.timestamp || ''}</div>
+                            <div className={styles.timestamp}>
+                              {date && <span className={styles.logDate}>{date} </span>}
+                              <span className={styles.logTime}>{time}</span>
+                            </div>
                             <div className={styles.rowMain}>
                               {line.level && (
                                 <span
@@ -847,7 +852,10 @@ export function LogsPage() {
                               )}
 
                               {line.source && (
-                                <span className={styles.source} title={line.source}>
+                                <span
+                                  className={`${styles.source} ${styles.secondary}`}
+                                  title={line.source}
+                                >
                                   {line.source}
                                 </span>
                               )}
@@ -887,8 +895,16 @@ export function LogsPage() {
                                 </span>
                               )}
 
-                              {line.latency && <span className={styles.pill}>{line.latency}</span>}
-                              {line.ip && <span className={styles.pill}>{line.ip}</span>}
+                              {line.latency && (
+                                <span className={`${styles.pill} ${styles.secondary}`}>
+                                  {line.latency}
+                                </span>
+                              )}
+                              {line.ip && (
+                                <span className={`${styles.pill} ${styles.secondary}`}>
+                                  {line.ip}
+                                </span>
+                              )}
 
                               {line.method && (
                                 <span className={[styles.badge, styles.methodBadge].join(' ')}>

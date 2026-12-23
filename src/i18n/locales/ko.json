@@ -92,7 +92,9 @@
     "error_legacy_backend": "이 백엔드는 v0 관리 API를 허용하지만 v8을 제공하지 않습니다. 이 관리 페이지를 사용하려면 CLIProxyAPI를 v8 이상으로 업그레이드하세요.",
     "error_server": "백엔드에서 관리 요청을 처리하는 동안 오류가 발생했습니다. 서버 로그를 확인하세요",
     "error_cors": "교차 출처 요청(CORS)이 차단되었습니다. 서버 설정을 확인하세요",
-    "error_ssl": "SSL/TLS 인증서 확인에 실패했습니다"
+    "error_ssl": "SSL/TLS 인증서 확인에 실패했습니다",
+    "title": "로그인",
+    "subtitle": "이 프록시의 자격 증명, 할당량, 라우팅을 관리합니다."
   },
   "header": {
     "refresh_all": "모두 새로 고침",
@@ -112,7 +114,7 @@
     "plugins": "플러그인",
     "config_management": "설정 패널",
     "logs": "로그 뷰어",
-    "system_info": "관리 센터 정보"
+    "system_info": "시스템 정보"
   },
   "nav_groups": {
     "operate": "운영",
@@ -315,8 +317,8 @@
     "pagination_prev": "이전",
     "pagination_next": "다음",
     "pagination_info": "{{current}} / {{total}} 페이지 · {{count}}개 파일",
-    "search_label": "이름, 계정, 유형, 공급자 또는 오류 메시지로 자격 증명 검색",
-    "search_placeholder": "이름, 계정, 유형, 공급자 또는 오류(403, 429, invalid) 검색. 와일드카드로 * 사용 가능",
+    "search_label": "이름, 계정, 유형, 공급자 또는 오류(403, 429, invalid)로 자격 증명 검색. 와일드카드로 * 사용 가능",
+    "search_placeholder": "자격 증명, 공급자, 오류 검색…",
     "problem_filter_label": "상태 필터",
     "problem_filter_all": "전체",
     "problem_filter_enabled": "활성화",
@@ -432,7 +434,15 @@
     "quota_refresh_single": "할당량 새로 고침",
     "quota_refresh_hint": "이 자격 증명의 할당량만 새로 고침합니다",
     "quota_refresh_success": "\"{{name}}\"의 할당량을 새로 고쳤습니다",
-    "quota_refresh_failed": "\"{{name}}\"의 할당량 새로 고침 실패: {{message}}"
+    "quota_refresh_failed": "\"{{name}}\"의 할당량 새로 고침 실패: {{message}}",
+    "quota_refresh_all": "할당량 새로 고침",
+    "quota_refresh_all_hint": "이 페이지에 있는 자격 증명의 할당량을 불러옵니다",
+    "health_label": "자격 증명 상태",
+    "health_live": "최근 트래픽",
+    "health_idle": "유휴",
+    "health_warning": "경고",
+    "health_problem": "사용 불가",
+    "health_disabled": "비활성화"
   },
   "antigravity_subscription": {
     "plan_unknown": "알 수 없음",
@@ -1634,6 +1644,7 @@
   },
   "card_layout": {
     "label": "카드 레이아웃",
+    "rows": "목록",
     "even": "균등한 행",
     "stacked": "쌓기",
     "compact": "간결하게",
@@ -1859,6 +1870,11 @@
     "invalid_enum": "선언된 열거형 값 중 하나를 선택하세요"
   },
   "plugin_store": {
+    "pagination_label": "스토어 페이지",
+    "pagination_range": "{{items}}개 중 {{from}}–{{to}} 표시",
+    "pagination_info": "{{current}} / {{total}} 페이지",
+    "pagination_prev": "이전",
+    "pagination_next": "다음",
     "description_show_more": "더 보기",
     "description_show_less": "간략히 보기",
     "source_name": "소스: {{source}}",

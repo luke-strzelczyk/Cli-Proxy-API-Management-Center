@@ -1,0 +1,175 @@
+@use '../../../styles/variables' as *;
+
+/**
+ * lgb: the plan name on both quota hosts. A flat hairline chip for every paid tier; the tier is
+ * said by the word, not by gold or jade.
+ */
+@mixin plan-badge {
+  display: inline-block;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  font-family: $font-mono;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/**
+ * lgb: limit windows for the Rows layout, shared by both quota hosts (quota page and auth files).
+ * Three equal columns, so the same window lines up from one account to the next. A window reads
+ * name + percent / meter / countdown + exact reset. Names wrap; they are never cut.
+ *
+ * Include inside `[data-quota-rows] { … }` of a module that owns the QuotaClassMap classes.
+ */
+@mixin quota-row-windows {
+  .quotaWindowsZone {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 22px;
+    align-items: start;
+    min-width: 0;
+  }
+
+  /* A model group is one line of the same grid: its name, then its windows. */
+  .antigravityQuotaGroup {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    gap: inherit;
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .antigravityQuotaGroupHeader {
+    display: block;
+  }
+
+  .antigravityQuotaGroupTitle {
+    font-family: $font-family;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary);
+  }
+
+  .quotaWindowsZone .quotaRow {
+    container: quota-window / inline-size;
+    display: grid;
+    /* The name keeps its words whole; a long value ("98% remaining") is what gives way. */
+    grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
+    gap: 6px;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .quotaWindowsZone .quotaRowHeader,
+  .quotaWindowsZone .quotaMeta {
+    display: contents;
+  }
+
+  /* The meter, with or without its role="meter" wrapper. */
+  .quotaWindowsZone .quotaRow > :not(.quotaRowHeader):not(.quotaAmount) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .quotaWindowsZone .quotaModel {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    overflow: visible;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  .quotaWindowsZone .quotaPercent {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-family: $font-family;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Countdown and exact time share the full width of line 3. Each in its own column would set
+     the column widths and squeeze the name above. */
+  .quotaWindowsZone .quotaResetRelative {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    font-family: $font-family;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .quotaWindowsZone .quotaReset {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: end;
+    font-family: $font-family;
+    font-size: 12px;
+    white-space: nowrap;
+
+    /* No countdown beside it: take the leading position. */
+    &:last-child {
+      justify-self: start;
+    }
+  }
+
+  .quotaWindowsZone .quotaResetRelativeSoon {
+    color: var(--warning-text);
+  }
+
+  .quotaWindowsZone .quotaAmount {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+  }
+
+  .quotaWindowsZone .quotaBar {
+    height: 4px;
+  }
+
+  .quotaWindowsZone .quotaMessage {
+    grid-column: 1 / -1;
+    padding: 0;
+    text-align: left;
+  }
+
+  @media (max-width: $breakpoint-mobile) {
+    .quotaWindowsZone {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+
+    .antigravityQuotaGroupHeader {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* A narrow window column has no room for both times on one line. */
+  @container quota-window (max-width: 152px) {
+    .quotaWindowsZone .quotaReset:not(:last-child) {
+      grid-row: 4;
+      justify-self: start;
+    }
+  }
+}

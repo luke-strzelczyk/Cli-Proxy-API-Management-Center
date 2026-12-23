@@ -49,10 +49,10 @@ const formatAntigravityResetLabel = (
   resetTime: string | undefined,
   t: TFunction,
   nowMs: number
-): string => {
-  if (!resetTime) return '-';
+): string | null => {
+  if (!resetTime) return null;
   const resetMs = new Date(resetTime).getTime();
-  if (Number.isNaN(resetMs)) return '-';
+  if (Number.isNaN(resetMs)) return null;
   const deltaMs = resetMs - nowMs;
   if (deltaMs <= 0) return t('antigravity_quota.refresh_available');
   return t('antigravity_quota.refreshes_in', {
@@ -141,88 +141,94 @@ export function AntigravityQuotaBody({ quota, classes }: QuotaBodyProps<Antigrav
 
   return (
     <>
-      {planLabel && (
-        <div className={classes.codexPlan}>
-          <span className={classes.codexPlanItem} data-quota-plan="">
-            <span className={classes.codexPlanLabel}>{t('antigravity_quota.plan_label')}</span>
-            <span className={planValueClass}>{planLabel}</span>
-          </span>
-        </div>
-      )}
-      {groups.length === 0 ? (
-        <div className={classes.quotaMessage}>{t('antigravity_quota.empty_models')}</div>
-      ) : (
-        groups.map((group) => {
-          const groupLabel = translateAntigravityQuotaLabel(
-            group.label,
-            resolveAntigravityGroupLabelKey(group.label),
-            t
-          );
-          const groupModels = resolveAntigravityGroupModels(group.label, group.description);
-          const groupDescription = groupModels
-            ? t('antigravity_quota.group_models_description', {
-                models: groupModels.join(', '),
-              })
-            : translateAntigravityQuotaDescription(group.description, t);
+      <div className={classes.quotaMetaZone}>
+        {planLabel && (
+          <div className={classes.codexPlan}>
+            <span className={classes.codexPlanItem} data-quota-plan="">
+              <span className={classes.codexPlanLabel}>{t('antigravity_quota.plan_label')}</span>
+              <span className={planValueClass}>{planLabel}</span>
+            </span>
+          </div>
+        )}
+      </div>
+      <div className={classes.quotaWindowsZone}>
+        {groups.length === 0 ? (
+          <div className={classes.quotaMessage}>{t('antigravity_quota.empty_models')}</div>
+        ) : (
+          groups.map((group) => {
+            const groupLabel = translateAntigravityQuotaLabel(
+              group.label,
+              resolveAntigravityGroupLabelKey(group.label),
+              t
+            );
+            const groupModels = resolveAntigravityGroupModels(group.label, group.description);
+            const groupDescription = groupModels
+              ? t('antigravity_quota.group_models_description', {
+                  models: groupModels.join(', '),
+                })
+              : translateAntigravityQuotaDescription(group.description, t);
 
-          return (
-            <div key={group.id} className={classes.antigravityQuotaGroup}>
-              <div className={classes.antigravityQuotaGroupHeader}>
-                {/* 分组覆盖哪些模型：标题后的 InfoTip，两个宿主里都紧跟标题 */}
-                <span>
-                  <span className={classes.antigravityQuotaGroupTitle}>{groupLabel}</span>
-                  {groupDescription && <InfoTip content={groupDescription} label={groupLabel} />}
-                </span>
-              </div>
-              {group.buckets.map((bucket, index) => {
-                const clamped = Math.max(0, Math.min(1, bucket.remainingFraction));
-                const percent = clamped * 100;
-                const percentLabel = shouldShowAntigravityQuotaAvailable(bucket, group.buckets)
-                  ? t('antigravity_quota.quota_available')
-                  : t('antigravity_quota.remaining_percent', {
-                      percent: Math.round(percent),
-                    });
-                const resetLabel = formatAntigravityResetLabel(bucket.resetTime, t, nowMs);
-                const bucketLabel = translateAntigravityQuotaLabel(
-                  bucket.label,
-                  resolveAntigravityBucketLabelKey(bucket.label, bucket.window),
-                  t
-                );
-                const bucketDescription = translateAntigravityQuotaDescription(
-                  bucket.description,
-                  t
-                );
+            return (
+              <div key={group.id} className={classes.antigravityQuotaGroup}>
+                <div className={classes.antigravityQuotaGroupHeader}>
+                  {/* 分组覆盖哪些模型：标题后的 InfoTip，两个宿主里都紧跟标题 */}
+                  <span>
+                    <span className={classes.antigravityQuotaGroupTitle}>{groupLabel}</span>
+                    {groupDescription && <InfoTip content={groupDescription} label={groupLabel} />}
+                  </span>
+                </div>
+                {group.buckets.map((bucket, index) => {
+                  const clamped = Math.max(0, Math.min(1, bucket.remainingFraction));
+                  const percent = clamped * 100;
+                  const percentLabel = shouldShowAntigravityQuotaAvailable(bucket, group.buckets)
+                    ? t('antigravity_quota.quota_available')
+                    : t('antigravity_quota.remaining_percent', {
+                        percent: Math.round(percent),
+                      });
+                  const resetLabel = formatAntigravityResetLabel(bucket.resetTime, t, nowMs);
+                  const bucketLabel = translateAntigravityQuotaLabel(
+                    bucket.label,
+                    resolveAntigravityBucketLabelKey(bucket.label, bucket.window),
+                    t
+                  );
+                  const bucketDescription = translateAntigravityQuotaDescription(
+                    bucket.description,
+                    t
+                  );
 
-                const soon = bucket.id === soonestRowId;
+                  const soon = bucket.id === soonestRowId;
 
-                return (
-                  <div key={bucket.id} className={classes.quotaRow}>
-                    <div className={classes.quotaRowHeader}>
-                      <span className={classes.quotaModel} title={bucketDescription}>
-                        {bucketLabel}
-                      </span>
-                      <div className={classes.quotaMeta}>
-                        <span className={classes.quotaPercent}>{percentLabel}</span>
-                        <span
-                          className={
-                            soon
-                              ? `${classes.quotaReset} ${classes.quotaResetRelativeSoon}`
-                              : classes.quotaReset
-                          }
-                          title={soon ? t('quota_management.soonest_row_hint') : undefined}
-                        >
-                          {resetLabel}
+                  return (
+                    <div key={bucket.id} className={classes.quotaRow}>
+                      <div className={classes.quotaRowHeader}>
+                        <span className={classes.quotaModel} title={bucketDescription}>
+                          {bucketLabel}
                         </span>
+                        <div className={classes.quotaMeta}>
+                          <span className={classes.quotaPercent}>{percentLabel}</span>
+                          {resetLabel && (
+                            <span
+                              className={
+                                soon
+                                  ? `${classes.quotaReset} ${classes.quotaResetRelativeSoon}`
+                                  : classes.quotaReset
+                              }
+                              title={soon ? t('quota_management.soonest_row_hint') : undefined}
+                            >
+                              {resetLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      <QuotaMeter percent={percent} classes={classes} index={index} />
                     </div>
-                    <QuotaMeter percent={percent} classes={classes} index={index} />
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })
-      )}
+                  );
+                })}
+              </div>
+            );
+          })
+        )}
+      </div>
     </>
   );
 }

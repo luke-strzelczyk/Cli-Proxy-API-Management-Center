@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { IconChevronLeft, IconFilterAll, IconNetwork, IconPlus } from '@/components/ui/icons';
 import { FloatingSaveBar } from '@/features/config/components/FloatingSaveBar';
 import { useEdgeSwipeBack } from '@/hooks/useEdgeSwipeBack';
+import { useOverflowFade } from '@/hooks/useOverflowFade';
 import { useRevealGroup } from '@/hooks/motion';
 import type { ModelRulesKind, ModelRulesStatus } from './useModelRulesData';
 import styles from './ModelRules.module.scss';
@@ -76,11 +77,12 @@ type ProviderRailProps = {
 export function ProviderRail({ items, selected, total, disabled, onSelect }: ProviderRailProps) {
   const { t } = useTranslation();
   const [custom, setCustom] = useState('');
-  const railRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const fade = useOverflowFade(listRef, items);
 
   // 窄屏下导轨横向滚动：把当前项带回视野。只动导轨自身的 scrollLeft，不牵动页面滚动。
   useEffect(() => {
-    const rail = railRef.current;
+    const rail = listRef.current;
     if (!rail || rail.scrollWidth <= rail.clientWidth) return;
     const active = rail.querySelector<HTMLElement>('[aria-current="true"]');
     if (!active) return;
@@ -99,8 +101,8 @@ export function ProviderRail({ items, selected, total, disabled, onSelect }: Pro
   };
 
   return (
-    <nav className={styles.rail} aria-label={t('model_rules.rail_label')} ref={railRef}>
-      <div className={styles.railList}>
+    <nav className={styles.rail} aria-label={t('model_rules.rail_label')}>
+      <div className={styles.railList} ref={listRef} {...fade}>
         <button
           type="button"
           className={`${styles.railItem} ${selected === '' ? styles.railItemActive : ''}`}

@@ -52,15 +52,14 @@
   flex: 0 1 340px;
   min-width: 0;
   height: 36px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   color: var(--text-secondary);
 
   &:focus-within {
-    border-color: var(--border-hover);
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
+    border-color: #e37565;
+    box-shadow: inset 0 0 0 1px #e37565;
   }
 }
 
@@ -134,9 +133,9 @@
 
   button[aria-haspopup='listbox'] {
     height: 36px;
-    border-color: transparent;
+    border-color: var(--border-color);
     border-radius: 10px;
-    background: transparent;
+    background: var(--bg-primary);
     box-shadow: none;
     color: var(--text-secondary);
 
@@ -183,7 +182,7 @@
 .errorBanner {
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--danger-color);
+  color: var(--failure-badge-text);
   background: var(--bg-error-light);
   border: 1px solid var(--warning-border);
   border-radius: 10px;
@@ -200,6 +199,17 @@
   gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   align-items: stretch;
+}
+
+/* lgb: Rows layout. One flat panel; hairlines separate the credentials. */
+.rows {
+  container: credential-rows / inline-size;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+
+  > * + * {
+    border-top: 1px solid var(--border-color);
+  }
 }
 
 /* ---------- 分页 ---------- */

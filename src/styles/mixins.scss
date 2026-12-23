@@ -32,6 +32,31 @@
   overflow: hidden;
 }
 
+// lgb: fades the side of a horizontal scroller that continues (attributes from useOverflowFade)
+@mixin overflow-fade {
+  --fade-start: 0px;
+  --fade-end: 0px;
+
+  &[data-fade-start] {
+    --fade-start: 40px;
+  }
+
+  &[data-fade-end] {
+    --fade-end: 40px;
+  }
+
+  &[data-fade-start],
+  &[data-fade-end] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+}
+
 // 按钮重置
 @mixin button-reset {
   border: none;

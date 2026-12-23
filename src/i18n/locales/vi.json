@@ -92,7 +92,9 @@
     "error_server": "Backend gặp lỗi khi xử lý yêu cầu quản lý, hãy kiểm tra log máy chủ",
     "error_cors": "Yêu cầu cross-origin bị chặn, vui lòng kiểm tra cấu hình máy chủ",
     "error_ssl": "Xác minh chứng chỉ SSL/TLS thất bại",
-    "error_legacy_backend": "Backend này chấp nhận Management API v0 nhưng không cung cấp v8. Vui lòng nâng cấp CLIProxyAPI lên v8 hoặc mới hơn để sử dụng trang quản lý này."
+    "error_legacy_backend": "Backend này chấp nhận Management API v0 nhưng không cung cấp v8. Vui lòng nâng cấp CLIProxyAPI lên v8 hoặc mới hơn để sử dụng trang quản lý này.",
+    "title": "Đăng nhập",
+    "subtitle": "Credential, quota và định tuyến của proxy này."
   },
   "header": {
     "refresh_all": "Làm mới tất cả",
@@ -112,7 +114,7 @@
     "plugins": "Plugin",
     "config_management": "Bảng cấu hình",
     "logs": "Trình xem Log",
-    "system_info": "Thông tin Trung tâm Quản lý"
+    "system_info": "Thông tin hệ thống"
   },
   "nav_groups": {
     "operate": "Vận hành",
@@ -269,8 +271,8 @@
     "pagination_prev": "Trước",
     "pagination_next": "Sau",
     "pagination_info": "Trang {{current}} / {{total}} · {{count}} file",
-    "search_label": "Tìm kiếm cấu hình",
-    "search_placeholder": "Lọc theo tên, tài khoản, loại hoặc provider. Dùng * làm ký tự đại diện",
+    "search_label": "Tìm thông tin xác thực theo tên, tài khoản, loại, nhà cung cấp hoặc lỗi (403, 429, invalid). Dùng * làm ký tự đại diện",
+    "search_placeholder": "Tìm thông tin xác thực, lỗi…",
     "problem_filter_label": "Lọc trạng thái",
     "problem_filter_all": "Tất cả",
     "problem_filter_enabled": "Đang bật",
@@ -432,7 +434,15 @@
     "policy_rules_hint": "Các quy tắc tùy chỉnh được ưu tiên theo thứ tự danh sách. Kế thừa hoặc danh sách trống sẽ sử dụng quy tắc kế thừa; điều này không vô hiệu hóa chúng. Mẫu biểu thức chính quy (Regex) dùng cú pháp của Go.",
     "policy_retry_invalid": "Nhập một số nguyên an toàn không âm, hoặc chọn Kế thừa.",
     "policy_aliases_invalid": "Nhập tên model và bí danh không để trống cho mỗi hàng mới hoặc đã chỉnh sửa.",
-    "policy_rules_invalid": "Hoàn thành mỗi quy tắc đã chỉnh sửa với mã trạng thái dương, một hành động và ít nhất một điều kiện khớp không để trống."
+    "policy_rules_invalid": "Hoàn thành mỗi quy tắc đã chỉnh sửa với mã trạng thái dương, một hành động và ít nhất một điều kiện khớp không để trống.",
+    "quota_refresh_all": "Làm mới quota",
+    "quota_refresh_all_hint": "Tải quota cho các credential trên trang này",
+    "health_label": "Tình trạng credential",
+    "health_live": "Có lưu lượng gần đây",
+    "health_idle": "Không có lưu lượng",
+    "health_warning": "Cảnh báo",
+    "health_problem": "Không khả dụng",
+    "health_disabled": "Đã tắt"
   },
   "antigravity_subscription": {
     "plan_unknown": "Không rõ",
@@ -1579,6 +1589,7 @@
   },
   "card_layout": {
     "label": "Bố cục thẻ",
+    "rows": "Danh sách",
     "even": "Hàng đều nhau",
     "stacked": "Xếp chồng",
     "compact": "Thu gọn",
@@ -1804,6 +1815,11 @@
     "invalid_enum": "Chọn một trong các giá trị enum đã khai báo"
   },
   "plugin_store": {
+    "pagination_label": "Trang cửa hàng",
+    "pagination_range": "Hiển thị {{from}}–{{to}} trên {{items}}",
+    "pagination_info": "Trang {{current}} / {{total}}",
+    "pagination_prev": "Trước",
+    "pagination_next": "Sau",
     "description_show_more": "Hiện thêm",
     "description_show_less": "Ẩn bớt",
     "source_name": "Nguồn: {{source}}",

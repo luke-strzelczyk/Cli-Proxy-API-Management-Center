@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseLogLine } from '../src/features/logs/model/logParsing';
+import { parseLogLine, splitLogTimestamp } from '../src/features/logs/model/logParsing';
 import {
   buildLogPathOptions,
   normalizeLogPathFilters,
@@ -103,4 +103,21 @@ describe('log path filter options', () => {
   test('retains selected options when no logs remain', () => {
     expect(buildLogPathOptions([], ['/v1/models'])).toEqual([{ path: '/v1/models', count: 0 }]);
   });
+});
+
+test('splits a timestamp into date and clock, and keeps anything else whole', () => {
+  expect(splitLogTimestamp('2026-12-23 10:13:43')).toEqual({
+    date: '2026-12-23',
+    time: '10:13:43',
+  });
+  expect(splitLogTimestamp('2026/12/23 - 10:13:43')).toEqual({
+    date: '2026/12/23',
+    time: '10:13:43',
+  });
+  expect(splitLogTimestamp('2026-12-23T10:13:43.120Z')).toEqual({
+    date: '2026-12-23',
+    time: '10:13:43.120Z',
+  });
+  expect(splitLogTimestamp('10:13:43')).toEqual({ date: '', time: '10:13:43' });
+  expect(splitLogTimestamp('')).toEqual({ date: '', time: '' });
 });

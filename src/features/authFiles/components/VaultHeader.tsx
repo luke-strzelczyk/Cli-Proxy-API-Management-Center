@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { IconRefreshCw, IconUpload } from '@/components/ui/icons';
+import { IconRefreshCw, IconSidebarQuota, IconUpload } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
 import styles from './VaultHeader.module.scss';
 
@@ -20,10 +20,14 @@ export type VaultHeaderProps = {
   refreshingCredentials?: boolean;
   credentialRefreshDisabled?: boolean;
   onRefreshCredentials?: () => void;
+  /** lgb: load quotas for the credentials on the current page. */
+  onRefreshQuotas?: () => void;
+  refreshingQuotas?: boolean;
+  quotaRefreshDisabled?: boolean;
 };
 
 /**
- * 凭证库头部：eyebrow（▍游标前缀）+ 标题 + mono 遥测 meta 行 + 动作区。
+ * 凭证库头部：标题 + mono 遥测 meta 行 + 动作区。
  * meta 行同时承载 VaultPulse 的文字等价信息（谱条本身 aria-hidden）。
  */
 export function VaultHeader(props: VaultHeaderProps) {
@@ -43,6 +47,9 @@ export function VaultHeader(props: VaultHeaderProps) {
     refreshingCredentials = false,
     credentialRefreshDisabled = false,
     onRefreshCredentials,
+    onRefreshQuotas,
+    refreshingQuotas = false,
+    quotaRefreshDisabled = false,
   } = props;
   const { t } = useTranslation();
   const revealRef = useRevealGroup<HTMLElement>();
@@ -110,6 +117,19 @@ export function VaultHeader(props: VaultHeaderProps) {
           <IconRefreshCw size={14} className={refreshing ? styles.spinning : undefined} />
           {t('common.refresh')}
         </button>
+        {onRefreshQuotas && (
+          <button
+            type="button"
+            className={styles.secondaryAction}
+            onClick={onRefreshQuotas}
+            disabled={disableControls || loading || refreshingQuotas || quotaRefreshDisabled}
+            aria-busy={refreshingQuotas}
+            title={t('auth_files.quota_refresh_all_hint')}
+          >
+            {refreshingQuotas ? <LoadingSpinner size={14} /> : <IconSidebarQuota size={15} />}
+            {t('auth_files.quota_refresh_all')}
+          </button>
+        )}
         <button
           type="button"
           className={styles.primaryAction}

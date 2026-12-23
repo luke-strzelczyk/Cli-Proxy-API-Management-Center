@@ -92,7 +92,9 @@
     "error_legacy_backend": "目前後端可使用 v0 管理介面，但不支援 v8。請將 CLIProxyAPI 升級至 v8 或更新版本後再使用此管理頁面。",
     "error_server": "後端處理管理介面時發生錯誤，請查看服務日誌",
     "error_cors": "跨域請求被阻擋，請檢查伺服器設定",
-    "error_ssl": "SSL/TLS 憑證驗證失敗"
+    "error_ssl": "SSL/TLS 憑證驗證失敗",
+    "title": "登入",
+    "subtitle": "管理此代理的憑證、配額與路由。"
   },
   "header": {
     "refresh_all": "全部重新整理",
@@ -313,8 +315,8 @@
     "pagination_prev": "上一頁",
     "pagination_next": "下一頁",
     "pagination_info": "第 {{current}} / {{total}} 頁 · 共 {{count}} 個檔案",
-    "search_label": "依名稱、帳號、類型、供應商或錯誤訊息搜尋憑證",
-    "search_placeholder": "名稱、帳號或錯誤，如 429；支援 * 萬用字元",
+    "search_label": "依名稱、帳號、類型、供應商或錯誤訊息（403、429、invalid）搜尋憑證，支援 * 萬用字元",
+    "search_placeholder": "搜尋憑證、供應商或錯誤…",
     "problem_filter_label": "狀態篩選",
     "problem_filter_all": "全部",
     "problem_filter_enabled": "啟用",
@@ -430,7 +432,15 @@
     "quota_refresh_single": "重新整理配額",
     "quota_refresh_hint": "僅重新整理該驗證檔案的配額",
     "quota_refresh_success": "已重新整理「{{name}}」的配額",
-    "quota_refresh_failed": "重新整理「{{name}}」的配額失敗：{{message}}"
+    "quota_refresh_failed": "重新整理「{{name}}」的配額失敗：{{message}}",
+    "quota_refresh_all": "重新整理配額",
+    "quota_refresh_all_hint": "載入本頁憑證的配額",
+    "health_label": "憑證健康狀況",
+    "health_live": "近期有流量",
+    "health_idle": "閒置",
+    "health_warning": "警告",
+    "health_problem": "無法使用",
+    "health_disabled": "已停用"
   },
   "antigravity_subscription": {
     "plan_unknown": "未知",
@@ -1627,6 +1637,7 @@
   },
   "card_layout": {
     "label": "卡片佈局",
+    "rows": "清單",
     "even": "等高列",
     "stacked": "堆疊",
     "compact": "緊湊",
@@ -1852,6 +1863,11 @@
     "invalid_enum": "請選擇宣告的枚舉值"
   },
   "plugin_store": {
+    "pagination_label": "商店分頁",
+    "pagination_range": "顯示第 {{from}}–{{to}} 項，共 {{items}} 項",
+    "pagination_info": "第 {{current}} / {{total}} 頁",
+    "pagination_prev": "上一頁",
+    "pagination_next": "下一頁",
     "description_show_more": "展開描述",
     "description_show_less": "收起描述",
     "source_name": "來源：{{source}}",

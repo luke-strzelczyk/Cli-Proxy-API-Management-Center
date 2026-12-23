@@ -1,11 +1,13 @@
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { IconAlertTriangle, IconShield } from '@/components/ui/icons';
+import { IconAlertTriangle, IconChevronLeft, IconShield } from '@/components/ui/icons';
 import type { PluginStoreEntry, PluginStoreResponse } from '@/types';
 import type { StoreLoadError } from '../hooks/usePluginStore';
 import type { StoreLayout } from '../pluginsView';
 import { getStoreEntryKey } from '../pluginStoreEntries';
+import { paginateStore } from '../pluginStorePaging';
 import { PluginListReveal } from './PluginListReveal';
 import { StorePluginRow, StorePluginRowSkeleton, type StoreRowAction } from './StorePluginRow';
 import styles from './PluginList.module.scss';
@@ -48,6 +50,18 @@ export function PluginStoreView({
   const { t } = useTranslation();
   const containerClass = layout === 'cards' ? styles.grid : styles.list;
 
+  // A new search starts at page 1. Adjusted during render, so no stale page is ever painted.
+  const [paging, setPaging] = useState({ query, page: 1 });
+  if (paging.query !== query) setPaging({ query, page: 1 });
+  const storePage = paginateStore(entries, paging.query === query ? paging.page : 1);
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const goToPage = (page: number) => {
+    setPaging({ query, page });
+    // The pager sits under the list; the next page is read from its top.
+    resultsRef.current?.scrollIntoView({ block: 'start' });
+  };
+
   const renderList = (response: PluginStoreResponse) => {
     if (response.plugins.length === 0) {
       return (
@@ -82,9 +96,9 @@ export function PluginStoreView({
       );
     }
 
-    return (
+    const list = (
       <div className={containerClass}>
-        {entries.map((entry) => {
+        {storePage.items.map((entry) => {
           const entryKey = getStoreEntryKey(entry);
           const installing = installingKey === entryKey;
           return (
@@ -100,6 +114,52 @@ export function PluginStoreView({
             />
           );
         })}
+      </div>
+    );
+    if (storePage.pageCount === 1) return list;
+
+    return (
+      <div ref={resultsRef} className={styles.results}>
+        {list}
+        <nav className={styles.pager} aria-label={t('plugin_store.pagination_label')}>
+          <span className={styles.pagerRange}>
+            {t('plugin_store.pagination_range', {
+              from: storePage.from,
+              to: storePage.to,
+              items: entries.length,
+            })}
+          </span>
+          <div className={styles.pagerControls}>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => goToPage(storePage.page - 1)}
+              disabled={storePage.page === 1}
+            >
+              <span className={styles.pagerButton}>
+                <IconChevronLeft size={14} aria-hidden="true" />
+                {t('plugin_store.pagination_prev')}
+              </span>
+            </Button>
+            <span className={styles.pagerPage} aria-live="polite">
+              {t('plugin_store.pagination_info', {
+                current: storePage.page,
+                total: storePage.pageCount,
+              })}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => goToPage(storePage.page + 1)}
+              disabled={storePage.page === storePage.pageCount}
+            >
+              <span className={styles.pagerButton}>
+                {t('plugin_store.pagination_next')}
+                <IconChevronLeft size={14} className={styles.pagerNextIcon} aria-hidden="true" />
+              </span>
+            </Button>
+          </div>
+        </nav>
       </div>
     );
   };

@@ -92,7 +92,9 @@
     "error_legacy_backend": "Bu Arka Uç v0 Management API Kabul Ediyor ama v8 Sunmuyor. Bu Yönetim Sayfasını Kullanmak için CLIProxyAPI Sürümünü v8 veya Sonrasına Yükselt.",
     "error_server": "Arka Uç Yönetim İsteğini İşlerken Başarısız Oldu. Sunucu Günlüklerini Kontrol Et",
     "error_cors": "Çapraz Kökenli İstek Engellendi. Sunucu Yapılandırmasını Kontrol Et",
-    "error_ssl": "SSL/TLS Sertifika Doğrulaması Başarısız"
+    "error_ssl": "SSL/TLS Sertifika Doğrulaması Başarısız",
+    "title": "Oturum aç",
+    "subtitle": "Bu vekil sunucunun kimlik bilgileri, kotaları ve yönlendirmesi."
   },
   "header": {
     "refresh_all": "Tümünü Yenile",
@@ -112,7 +114,7 @@
     "plugins": "Eklentiler",
     "config_management": "Yapılandırma Paneli",
     "logs": "Günlük Görüntüleyici",
-    "system_info": "Yönetim Merkezi Bilgisi"
+    "system_info": "Sistem Bilgisi"
   },
   "nav_groups": {
     "operate": "İşlet",
@@ -315,8 +317,8 @@
     "pagination_prev": "Önceki",
     "pagination_next": "Sonraki",
     "pagination_info": "Sayfa {{current}} / {{total}} · {{count}} Dosya",
-    "search_label": "Kimlik Bilgilerini Ada, Hesaba, Türe, Sağlayıcıya veya Hata İletisine Göre Ara",
-    "search_placeholder": "Ad, Hesap, Tür, Sağlayıcı veya Hata Ara (403, 429, Invalid). Joker için * Kullan",
+    "search_label": "Kimlik Bilgilerini Ad, Hesap, Tür, Sağlayıcı veya Hata (403, 429, Invalid) ile Ara. Joker için * Kullan",
+    "search_placeholder": "Kimlik Bilgisi, Sağlayıcı veya Hata Ara…",
     "problem_filter_label": "Durum Süzgeci",
     "problem_filter_all": "Tümü",
     "problem_filter_enabled": "Etkin",
@@ -432,7 +434,15 @@
     "quota_refresh_single": "Kotayı Yenile",
     "quota_refresh_hint": "Yalnızca Bu Kimlik Bilgisinin Kotasını Yenile",
     "quota_refresh_success": "“{{name}}” için Kota Yenilendi",
-    "quota_refresh_failed": "“{{name}}” için Kota Yenilenemedi: {{message}}"
+    "quota_refresh_failed": "“{{name}}” için Kota Yenilenemedi: {{message}}",
+    "quota_refresh_all": "Kotaları Yenile",
+    "quota_refresh_all_hint": "Bu sayfadaki kimlik bilgilerinin kotalarını yükle",
+    "health_label": "Kimlik Bilgisi Durumu",
+    "health_live": "Son Trafik",
+    "health_idle": "Boşta",
+    "health_warning": "Uyarı",
+    "health_problem": "Kullanılamıyor",
+    "health_disabled": "Devre Dışı"
   },
   "antigravity_subscription": {
     "plan_unknown": "Bilinmiyor",
@@ -1634,6 +1644,7 @@
   },
   "card_layout": {
     "label": "Kart Düzeni",
+    "rows": "Liste",
     "even": "Eşit Satırlar",
     "stacked": "Yığılmış",
     "compact": "Kompakt",
@@ -1859,6 +1870,11 @@
     "invalid_enum": "Bildirilen Enum Değerlerinden Birini Seç"
   },
   "plugin_store": {
+    "pagination_label": "Mağaza Sayfaları",
+    "pagination_range": "{{items}} Öğeden {{from}}–{{to}} Gösteriliyor",
+    "pagination_info": "Sayfa {{current}} / {{total}}",
+    "pagination_prev": "Önceki",
+    "pagination_next": "Sonraki",
     "description_show_more": "Daha Fazla Göster",
     "description_show_less": "Daha Az Göster",
     "source_name": "Kaynak: {{source}}",

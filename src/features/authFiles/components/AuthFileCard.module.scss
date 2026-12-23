@@ -13,7 +13,7 @@
   padding: 16px;
   border-radius: 14px;
   border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  background: var(--bg-primary);
   transition: border-color 160ms var(--ease-out-strong, ease-out);
 }
 
@@ -27,8 +27,16 @@
   background: color-mix(in srgb, var(--bg-primary) 55%, var(--bg-tertiary));
 }
 
-.cardDisabled > :not(.actions) {
+/* The zones are transparent wrappers in the card layouts, so their children take the fade. */
+.cardDisabled .identityZone > *,
+.cardDisabled .usageZone > * {
   opacity: 0.68;
+}
+
+/* lgb: identity / usage / actions. Only the Rows layout places the zones (end of file). */
+.identityZone,
+.usageZone {
+  display: contents;
 }
 
 .cardCompact {
@@ -79,16 +87,8 @@
   line-height: 1.6;
 }
 
-/* 品牌药丸与账号按盒子中心对齐，避免不同字号的基线造成视觉偏移。 */
-.providerBadge {
-  flex-shrink: 0;
-  max-width: 100%;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+.providerMark {
+  flex: none;
 }
 
 .runtimeLabel {
@@ -113,16 +113,31 @@
   letter-spacing: -0.01em;
 }
 
-/* 副行：满卡宽的文件名。email 在 codex 名字的中段，必须能换行才不丢信息，
-   overflow-wrap + -webkit-box 的组合与本文件 .warning span 同配方。 */
+/* Second line: provider name, then the credential file. The file name wraps, never truncates. */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin: -6px 0 0;
+  min-width: 0;
+}
+
+.provider {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
 .fileName {
-  margin: -4px 0 0;
+  min-width: 0;
   font-family: $font-mono;
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--text-tertiary);
   overflow-wrap: anywhere;
-  @include text-ellipsis-multiline(2);
 }
 
 .note {
@@ -175,12 +190,9 @@
 }
 
 .healthLabel {
-  font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .healthCounts {
@@ -193,21 +205,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.countOk {
-  color: var(--text-quaternary);
-}
-
+.countOk,
 .countFail {
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
 }
 
 /* 绿色只给活的流量：有计数才点亮 */
 .countLive.countOk {
-  color: var(--viz-success);
+  color: var(--success-badge-text);
 }
 
 .countLive.countFail {
-  color: var(--viz-failure);
+  color: var(--failure-badge-text);
 }
 
 /* ---------- ProviderStatusBar 注入样式（18 个契约类名） ---------- */
@@ -237,7 +246,7 @@
 }
 
 .statusBlockIdle {
-  background: color-mix(in srgb, var(--text-quaternary) 26%, transparent);
+  background: var(--border-color);
 }
 
 .statusBlockActive .statusBlock {
@@ -250,21 +259,21 @@
   font-size: 11.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-  color: var(--text-quaternary);
+  color: var(--text-tertiary);
   min-width: 40px;
   text-align: right;
 }
 
 .statusRateHigh {
-  color: var(--viz-success);
+  color: var(--success-badge-text);
 }
 
 .statusRateMedium {
-  color: var(--quota-medium-color);
+  color: var(--amber-text);
 }
 
 .statusRateLow {
-  color: var(--viz-failure);
+  color: var(--failure-badge-text);
 }
 
 .statusTooltip {
@@ -323,54 +332,36 @@
   color: var(--text-secondary);
 }
 
-/* ---------- 元数据行：size · modified · priority · WRR weight ---------- */
+/* ---------- Metadata: priority · weight · size · modified, separated by space alone ---------- */
 
 .metaRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 7px;
+  gap: 2px 14px;
   font-family: $font-mono;
   font-size: 11.5px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
-}
 
-.metaDivider {
-  color: var(--text-quaternary);
-  user-select: none;
+  > * {
+    white-space: nowrap;
+  }
 }
 
 .metaPriority,
 .metaWeight {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
-  padding: 2px 6px;
-  border: 1px solid transparent;
-  border-radius: $radius-full;
+  gap: 5px;
   font-weight: 650;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.metaPriority {
-  color: var(--text-secondary);
-  background: color-mix(in srgb, var(--text-quaternary) 10%, transparent);
-  border-color: color-mix(in srgb, var(--text-quaternary) 24%, transparent);
-}
-
-.metaWeight {
-  color: var(--primary-active);
-  background: var(--primary-10);
-  border-color: var(--primary-30);
+  color: var(--text-primary);
 }
 
 .metaMetricLabel {
-  font-size: 10px;
-  font-weight: 600;
-  color: currentColor;
-  opacity: 0.78;
+  font-weight: 400;
+  color: var(--text-tertiary);
 }
 
 /* ---------- SIWC：状态药丸 + 到期时间，与元数据行同为 mono 小字 ---------- */
@@ -398,7 +389,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding-top: 12px;
   border-top: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
 }
@@ -503,6 +494,191 @@
   .actionsMain > :global(.btn) {
     flex: 1 1 auto;
     min-width: 0;
+  }
+}
+
+/* ---------- lgb: Rows layout ----------
+ * One credential per full-width row: who it is / what is left and how it answers / what to do.
+ * The page draws the panel and the hairlines between rows. */
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr) auto;
+  gap: 16px 24px;
+  align-items: start;
+  padding: 18px 20px;
+  border: 0;
+  background: transparent;
+
+  .identityZone,
+  .usageZone {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .identityZone {
+    gap: 8px;
+  }
+
+  .usageZone {
+    gap: 14px;
+  }
+
+  .head {
+    min-height: 24px;
+  }
+
+  .identity {
+    font-size: 14.5px;
+    line-height: 1.4;
+  }
+
+  /* Everything under the name lines up with the name: checkbox 18 + mark 20 + two gaps of 8. */
+  .identityZone > :not(.head) {
+    margin-left: 54px;
+  }
+
+  .source {
+    flex-direction: column;
+    gap: 0;
+    margin-top: -4px;
+  }
+
+  /* Requests on one line: label, bar, rate, counts. */
+  .health {
+    display: grid;
+    grid-template-columns: auto minmax(80px, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .healthHead {
+    display: contents;
+  }
+
+  .healthCounts {
+    grid-column: 3;
+    grid-row: 1;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .statusBar {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .statusBlock {
+    height: 10px;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .actionsMain {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .actions .iconButton {
+    width: 32px;
+    height: 32px;
+  }
+
+  .toggleLabel {
+    display: none;
+  }
+}
+
+.row.cardSelected {
+  background: var(--bg-tertiary);
+  box-shadow: inset 3px 0 0 var(--primary-hover);
+}
+
+.row.cardDisabled {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover:not(.cardSelected) {
+    background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent);
+  }
+}
+
+/* Icon-only on desktop; the name stays in the accessible text and the tooltip. */
+@media (min-width: #{$breakpoint-mobile + 1}) {
+  .row .actions .modelsButton {
+    border-color: var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  .row .modelsLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow desktop: usage takes its own full-width line under identity and actions. */
+@container credential-rows (max-width: 1020px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .usageZone {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-left: 54px;
+    }
+  }
+}
+
+@include mobile {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+
+    .usageZone {
+      grid-row: auto;
+      margin-left: 0;
+    }
+
+    .actions,
+    .toggleWrap {
+      width: auto;
+    }
+
+    .actionsMain {
+      flex: 1;
+    }
+
+    .health {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 6px 14px;
+    }
+
+    .healthCounts {
+      grid-column: 2;
+      justify-self: end;
+    }
+
+    .statusBar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
   }
 }
 

@@ -301,6 +301,28 @@ describe('quota group notes', () => {
     expect(markup.match(/data-info-tip=""/g)).toHaveLength(1);
   });
 
+  test('a window without a reset time prints nothing below its meter, not a dash', () => {
+    const render = (resetTime?: string) => {
+      const quota: AntigravityQuotaState = {
+        status: 'success',
+        groups: [
+          {
+            id: 'g',
+            label: 'Custom group',
+            buckets: [{ id: 'b', label: 'Five Hour Limit', remainingFraction: 1, resetTime }],
+          },
+        ],
+      };
+      return renderToStaticMarkup(createElement(AntigravityQuotaBody, { quota, classes }));
+    };
+    for (const missing of [undefined, 'not a date']) {
+      const markup = render(missing);
+      expect(markup).toContain('quotaPercent');
+      expect(markup).not.toContain('quotaReset');
+    }
+    expect(render(new Date(now + 3 * HOUR_MS).toISOString())).toContain('quotaReset');
+  });
+
   test('plugin groups carry their description the same way', () => {
     const quota: PluginQuotaState = {
       status: 'success',

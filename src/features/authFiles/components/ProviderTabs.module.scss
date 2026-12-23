@@ -15,6 +15,15 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  @include overflow-fade;
+
+  /* Phones: every provider stays visible, on a second row when needed. */
+  @media (max-width: 640px) {
+    flex-wrap: wrap;
+    gap: 0;
+    overflow: visible;
+  }
 }
 
 .tab {
@@ -48,12 +57,31 @@
     transition: background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
   }
 
+  @media (max-width: 640px) {
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 12.5px;
+
+    &::after {
+      left: 4px;
+      right: 4px;
+    }
+
+    .tabGlyph {
+      display: none;
+    }
+
+    .tabCount {
+      padding: 0 4px;
+    }
+  }
+
   &:active {
     transform: translateY(0.5px);
   }
 
+  /* Inset: the strip clips anything drawn outside a tab. */
   &:focus-visible {
-    outline: 2px solid var(--primary-color);
     outline-offset: -2px;
   }
 }
@@ -81,29 +109,6 @@
   .tabActive & {
     color: var(--text-primary);
   }
-}
-
-.tabIconWrap {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-}
-
-.tabIcon {
-  width: 15px;
-  height: 15px;
-  object-fit: contain;
-  display: block;
-}
-
-.tabIconFallback {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-secondary);
 }
 
 .tabLabel {

@@ -49,6 +49,7 @@ import styles from './SystemPage.module.scss';
 const MODEL_CATEGORY_ICONS: Record<string, string | { light: string; dark: string }> = {
   devin: { light: iconDevinLight, dark: iconDevinDark },
   gpt: { light: iconOpenaiLight, dark: iconOpenaiDark },
+  codex: { light: iconOpenaiLight, dark: iconOpenaiDark },
   claude: iconClaude,
   meta: iconMeta,
   copilot: iconCopilot,
@@ -422,7 +423,7 @@ export function SystemPage() {
               rel="noopener noreferrer"
               className={styles.linkCard}
             >
-              <div className={`${styles.linkIcon} ${styles.github}`}>
+              <div className={styles.linkIcon}>
                 <IconGithub size={18} />
               </div>
               <div className={styles.linkContent}>
@@ -439,7 +440,7 @@ export function SystemPage() {
               rel="noopener noreferrer"
               className={styles.linkCard}
             >
-              <div className={`${styles.linkIcon} ${styles.github}`}>
+              <div className={styles.linkIcon}>
                 <IconCode size={18} />
               </div>
               <div className={styles.linkContent}>
@@ -456,7 +457,7 @@ export function SystemPage() {
               rel="noopener noreferrer"
               className={styles.linkCard}
             >
-              <div className={`${styles.linkIcon} ${styles.docs}`}>
+              <div className={styles.linkIcon}>
                 <IconBookOpen size={18} />
               </div>
               <div className={styles.linkContent}>

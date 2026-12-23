@@ -1,5 +1,4 @@
 import { QuotaErrorMessage } from '@/features/quota/components/QuotaErrorMessage';
-import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 /**
  * Provider quota card: identity, loading/error state, quota body, and actions.
  * Claude observations remain visible while refreshing or after a failed read.
@@ -11,12 +10,8 @@ import { IconChevronDown, IconRefreshCw } from '@/components/ui/icons';
 import type { ClaudeQuotaState, CodexQuotaState, ResolvedTheme } from '@/types';
 import { getQuotaDisplayName } from '@/utils/quota/identity';
 import { maskEmails } from '@/utils/lgbMask';
-import {
-  getAuthFileIcon,
-  getThemeSurfaceIconBackground,
-  getTypeLabel,
-  isThemeSurfaceIconProvider,
-} from '@/features/authFiles/constants';
+import { getTypeLabel } from '@/features/authFiles/constants';
+import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
 import { bindQuotaClasses } from '../types';
 import { QUOTA_ADAPTERS, type QuotaCardState } from '../providers';
 import { isQuotaRefreshDisabled, type QuotaFileEntry } from '../logic';
@@ -41,6 +36,8 @@ export type QuotaCardProps = {
   resetting: boolean;
   /** Initial cascade delay; null disables entrance motion for later mounts. */
   entranceDelayMs?: number | null;
+  /** Full-width row (Rows layout) instead of a card. */
+  rows?: boolean;
   /**
    * Compact layout only: true shows the glance card (name, plan, one line per limit),
    * false the full card. Undefined (other layouts) shows the full card with no toggle.
@@ -61,6 +58,7 @@ export function QuotaCard(props: QuotaCardProps) {
     canRefresh,
     resetting,
     entranceDelayMs,
+    rows = false,
     glance,
     onToggleGlance,
     creditOverageSharedCount = 1,
@@ -96,7 +94,6 @@ export function QuotaCard(props: QuotaCardProps) {
           file.quotaProvider ?? file['quota_provider'] ?? file.provider ?? file.type ?? 'plugin'
         )
       : entry.type;
-  const iconSrc = getAuthFileIcon(providerType, resolvedTheme);
   const typeLabel = getTypeLabel(t, providerType);
   // Claude banked resets join the plan chip row; their expiry list follows it.
   const showClaudeReset = entry.type === 'claude' && status === 'success';
@@ -140,24 +137,14 @@ export function QuotaCard(props: QuotaCardProps) {
     <article
       className={`${styles.card} ${mountEntranceDelayMs === null ? '' : styles.cardEnter} ${
         glance ? styles.cardGlance : ''
-      }`}
+      } ${rows ? styles.row : ''}`}
       style={entranceStyle}
       data-quota-glance={glance ? '' : undefined}
+      data-quota-rows={rows ? '' : undefined}
+      data-quota-retained={retainedClaudeUsage && status !== 'success' ? '' : undefined}
     >
-      <header className={`lgb-quota-head ${styles.head}`}>
-        <span
-          className={styles.iconWrap}
-          title={typeLabel}
-          style={
-            isThemeSurfaceIconProvider(providerType)
-              ? { background: getThemeSurfaceIconBackground(resolvedTheme) }
-              : undefined
-          }
-        >
-          <ProviderArtwork provider={providerType} src={iconSrc} className={styles.icon}>
-            <span className={styles.iconFallback}>{typeLabel.slice(0, 1).toUpperCase()}</span>
-          </ProviderArtwork>
-        </span>
+      <header className={styles.head}>
+        <ProviderMark provider={providerType} label={typeLabel} resolvedTheme={resolvedTheme} />
         <span className={styles.fileName} title={displayName}>
           {displayName}
         </span>

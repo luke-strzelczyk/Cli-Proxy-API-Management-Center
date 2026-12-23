@@ -8,109 +8,37 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(44px, 6.5vh, 76px);
-}
-
-/* ---------- 环境层（ambient）---------- */
-
-/*
- * 页面被 .page-transition（overflow: hidden）裁切，环境层绝不能伸出页面顶端，
- * 否则会在容器上缘被硬切出一条分界线。因此这里不做越界定位：
- * 强度用 mask 从顶端 0 平滑升起，任何祖先在哪裁切都只会切到零强度区。
- */
-.ambient {
-  position: absolute;
-  inset: 0 -40px auto;
-  height: 560px;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* 环境层收敛为一道极淡的顶部绿色 wash：绿色只属于"活着的流量"。
- * radial-gradient 本身就是连续的，不需要 blur（blur 的溢出反而会被裁出硬边）。 */
-.washTop {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(960px, 96vw);
-  height: 480px;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse 75% 70% at 50% 18%,
-    color-mix(in srgb, var(--viz-success) 10%, transparent),
-    transparent 70%
-  );
-  mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 62%, transparent);
-}
-
-.gridWash {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, var(--border-color) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
-  background-size: 72px 72px;
-  opacity: 0.24;
-  /* 同样从顶端 0 淡入（intersect 取两层交集），避免网格在裁切线处满强度起步 */
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 48px),
-    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, #000 48px),
-    radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 78%);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  gap: clamp(28px, 4vh, 40px);
 }
 
 /* ---------- Hero ---------- */
 
+/* An operational header: the verdict and its two actions on one line, the window total below. */
 .hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
-  gap: clamp($spacing-lg, 4vw, 56px);
-  align-items: center;
-  padding-top: clamp($spacing-md, 3vh, 40px);
-  /* 底部留出脉搏线的呼吸空间 */
-  padding-bottom: clamp(64px, 11vh, 120px);
-
-  @media (max-width: 900px) {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: clamp(48px, 8vh, 72px);
-  }
-}
-
-/* 签名元素：横贯 hero 底部的实时流量脉搏线 */
-.heroWire {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -10px;
-  height: clamp(88px, 15vh, 160px);
-  z-index: 0;
-  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
 }
 
 .heroCopy {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: $spacing-md;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px $spacing-lg;
   min-width: 0;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-/* 判词标题：文案来自实时状态，短，所以敢放大 */
+/* 判词标题：文案来自实时状态 */
 .heroTitle {
   margin: 0;
-  font-size: clamp(44px, 6.2vw, 80px);
-  line-height: 1.05;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.1;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
   text-wrap: balance;
 }
@@ -144,7 +72,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: $spacing-sm;
-  margin-top: $spacing-xs;
+  grid-area: 1 / 2 / span 2;
+
+  @include mobile {
+    grid-area: auto;
+    margin-top: 10px;
+  }
 }
 
 .primaryAction,
@@ -188,7 +121,6 @@
     &:hover {
       transform: translateY(-1px);
       background: color-mix(in srgb, var(--text-primary) 86%, var(--bg-secondary));
-      box-shadow: 0 12px 26px color-mix(in srgb, var(--text-primary) 22%, transparent);
     }
   }
 
@@ -237,26 +169,37 @@
   }
 }
 
-/* Hero 数字仪表卡 —— 悬浮在脉搏线之上的玻璃面板 */
+/* 窗口总量：左侧数字，右侧同一窗口的走势，全部收在面板边框之内 */
 .heroPanel {
-  --glass-blur: 14px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr);
+  align-items: stretch;
+  gap: clamp($spacing-lg, 3vw, 40px);
+  padding: $spacing-lg;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
 
-  position: relative;
-  z-index: 1;
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+}
+
+.heroCount {
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
-  padding: clamp($spacing-lg, 2.5vw, 28px);
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--bg-primary) 90%, transparent),
-    color-mix(in srgb, var(--bg-secondary) 74%, transparent)
-  );
-  backdrop-filter: var(--glass-backdrop-filter);
-  -webkit-backdrop-filter: var(--glass-backdrop-filter);
-  box-shadow: var(--shadow-lg);
+  min-width: 0;
+}
+
+.heroSpark {
+  height: 100%;
+  min-height: 120px;
+
+  @include mobile {
+    height: 72px;
+    min-height: 0;
+  }
 }
 
 .heroPanelTop {
@@ -306,8 +249,8 @@
 /* 遥测数字统一等宽：这是 CLI 代理，mono 是它的母语 */
 .heroFigure {
   font-family: $font-mono;
-  font-size: clamp(42px, 5.6vw, 62px);
-  line-height: 1.05;
+  font-size: clamp(36px, 4vw, 48px);
+  line-height: 1.1;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -338,8 +281,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: $spacing-md;
-  padding-top: $spacing-sm;
-  border-top: 1px solid var(--border-color);
+  padding-top: $spacing-xs;
   font-size: 12px;
   color: var(--text-secondary);
 }
@@ -384,8 +326,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 460px) {
-    grid-template-columns: minmax(0, 1fr);
+  @include mobile {
+    gap: $spacing-sm;
   }
 }
 
@@ -393,31 +335,12 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: $spacing-lg;
-  border-radius: 14px;
+  padding: 20px $spacing-lg;
   border: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
-  transition: border-color $transition-fast;
+  background: var(--bg-primary);
 
-  /* 左上角色签：语义色调由 --tile-accent 注入 */
-  &::before {
-    content: '';
-    width: 28px;
-    height: 3px;
-    margin-bottom: 2px;
-    border-radius: $radius-full;
-    background: var(--tile-accent, var(--border-hover));
-  }
-
-  /* 卡片不可点击，因此不抬升不投影——悬停只轻描边框辅助聚焦 */
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      border-color: var(--border-hover);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+  @include mobile {
+    padding: $spacing-md;
   }
 }
 
@@ -476,13 +399,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-tertiary);
-
-  &::before {
-    content: '▍';
-    color: var(--viz-success);
-    font-size: 12px;
-    line-height: 1;
-  }
 }
 
 .sectionTitle {
@@ -569,21 +485,8 @@
   }
 
   @media (max-width: 760px) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: $spacing-sm;
-  }
-}
-
-/* 列表按流量排序，位次是真实信息 */
-.fleetRank {
-  font-family: $font-mono;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-quaternary);
-  font-variant-numeric: tabular-nums;
-
-  @media (max-width: 760px) {
-    display: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: $spacing-sm 12px;
   }
 }
 
@@ -639,6 +542,13 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
+
+  @media (max-width: 760px) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 .fleetRateValue {

@@ -6,12 +6,12 @@ const defaultStyles: Record<string, string> = {};
 
 /**
  * 根据成功率 (0–1) 在三个色标之间做 RGB 线性插值
- * 0 → 红 (#ef4444)  →  0.5 → 金黄 (#facc15)  →  1 → 绿 (#22c55e)
+ * 0 → 珊瑚 (#e37565)  →  0.5 → 琥珀 (#d9a441)  →  1 → 绿 (#2e9960)（lgb 品牌色）
  */
 const COLOR_STOPS = [
-  { r: 239, g: 68, b: 68 }, // #ef4444
-  { r: 250, g: 204, b: 21 }, // #facc15
-  { r: 34, g: 197, b: 94 }, // #22c55e
+  { r: 227, g: 117, b: 101 }, // #e37565
+  { r: 217, g: 164, b: 65 }, // #d9a441
+  { r: 46, g: 153, b: 96 }, // #2e9960
 ] as const;
 
 function rateToColor(rate: number): string {

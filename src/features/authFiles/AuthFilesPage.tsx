@@ -9,8 +9,15 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StackedColumns } from '@/components/ui/StackedColumns';
-import { readCardLayout, writeCardLayout, type CardLayout } from '@/components/ui/cardLayout';
+import {
+  DEFAULT_CARD_LAYOUT,
+  isPackedLayout,
+  readCardLayout,
+  writeCardLayout,
+  type CardLayout,
+} from '@/components/ui/cardLayout';
 import { copyToClipboard } from '@/utils/clipboard';
+import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import {
   QUOTA_PROVIDER_TYPES,
@@ -59,6 +66,8 @@ import {
   type AuthFilesStatusFilterMode,
   type AuthFilesSortMode,
 } from '@/features/authFiles/uiState';
+import { useQuotaBatchLoader } from '@/features/quota/hooks/useQuotaBatchLoader';
+import { classifyQuotaFiles } from '@/features/quota/logic';
 import { QUOTA_ADAPTERS } from '@/features/quota/providers';
 import type { QuotaStore } from '@/features/quota/providers/types';
 import { useAuthStore, useNotificationStore, useQuotaStore, useThemeStore } from '@/stores';
@@ -95,7 +104,7 @@ export function AuthFilesPage() {
 
   const [filter, setFilter] = useState<'all' | string>('all');
   const [statusFilterMode, setStatusFilterMode] = useState<AuthFilesStatusFilterMode>('all');
-  const [layout, setLayout] = useState<CardLayout>('even');
+  const [layout, setLayout] = useState<CardLayout>(DEFAULT_CARD_LAYOUT);
   // Compact is the page's existing compact card; it keeps its own page size.
   const compactMode = layout === 'compact';
   const [search, setSearch] = useState('');
@@ -257,7 +266,10 @@ export function AuthFilesPage() {
     }
 
     // Before card layouts existed, the compact switch was the only choice.
-    setLayout(readCardLayout(AUTH_FILES_CARD_LAYOUT_KEY, compactFallback ? 'compact' : 'even'));
+    migrateRowsDefault();
+    setLayout(
+      readCardLayout(AUTH_FILES_CARD_LAYOUT_KEY, compactFallback ? 'compact' : DEFAULT_CARD_LAYOUT)
+    );
     setUiStateHydrated(true);
   }, []);
 
@@ -460,6 +472,12 @@ export function AuthFilesPage() {
   const currentPage = Math.min(page, totalPages);
   const start = (currentPage - 1) * pageSize;
   const pageItems = useMemo(() => sorted.slice(start, start + pageSize), [pageSize, sorted, start]);
+  // Same classification as the quota page: only enabled, quota-capable credentials on this page.
+  const { batchLoading: refreshingQuotas, loadQuota } = useQuotaBatchLoader();
+  const quotaTargets = useMemo(
+    () => classifyQuotaFiles(pageItems.filter((file) => !isRuntimeOnlyAuthFile(file))),
+    [pageItems]
+  );
   const selectablePageItems = useMemo(
     () => pageItems.filter((file) => !isRuntimeOnlyAuthFile(file)),
     [pageItems]
@@ -556,10 +574,11 @@ export function AuthFilesPage() {
   const isFirstRunEmpty = !loading && files.length === 0 && !error;
   const isNoResults = !loading && files.length > 0 && pageItems.length === 0;
 
+  const rowsMode = layout === 'rows';
   const gridClasses = [
-    styles.grid,
+    rowsMode ? styles.rows : styles.grid,
     compactMode ? styles.gridCompact : '',
-    activeQuotaFilter ? styles.gridQuota : '',
+    activeQuotaFilter && !rowsMode ? styles.gridQuota : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -582,6 +601,7 @@ export function AuthFilesPage() {
       key={getQuotaCacheKey(file)}
       file={file}
       compact={compactMode}
+      rows={rowsMode}
       selected={selectedFiles.has(file.name)}
       resolvedTheme={resolvedTheme}
       disableControls={disableControls}
@@ -621,6 +641,9 @@ export function AuthFilesPage() {
         refreshingCredentials={refreshingAllCredentials}
         credentialRefreshDisabled={Object.keys(manualRefreshing).length > 0}
         onRefreshCredentials={handleRefreshAllCredentials}
+        onRefreshQuotas={() => void loadQuota(quotaTargets)}
+        refreshingQuotas={refreshingQuotas}
+        quotaRefreshDisabled={quotaTargets.length === 0}
       />
       <AuthFileRefreshResults results={refreshResults} onClose={closeRefreshResults} />
       <input
@@ -689,7 +712,7 @@ export function AuthFilesPage() {
         {loading ? (
           <div className={gridClasses} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={206} rounded={14} />
+              <Skeleton key={index} height={rowsMode ? 128 : 206} />
             ))}
           </div>
         ) : isFirstRunEmpty ? (
@@ -724,8 +747,8 @@ export function AuthFilesPage() {
         ) : (
           // One container for every layout, so switching layouts never remounts the cards.
           <StackedColumns
-            stacked={layout !== 'even'}
-            className={layout === 'even' ? gridClasses : undefined}
+            stacked={isPackedLayout(layout)}
+            className={isPackedLayout(layout) ? undefined : gridClasses}
             minColumnWidth={compactMode && !activeQuotaFilter ? 260 : 340}
             gap={16}
             items={pageItems.map((file, index) => ({

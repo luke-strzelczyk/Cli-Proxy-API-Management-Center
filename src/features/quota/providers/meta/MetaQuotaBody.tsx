@@ -20,59 +20,63 @@ export function MetaQuotaBody({ quota, classes }: QuotaBodyProps<MetaQuotaState>
 
   return (
     <>
-      {data.planName && (
-        <div className={classes.codexPlan}>
-          <span className={classes.codexPlanItem}>
-            <span className={classes.codexPlanLabel}>{t('meta_quota.plan')}</span>
-            <span className={classes.codexPlanValue}>{data.planName}</span>
-          </span>
-        </div>
-      )}
-      {data.windows.every((window) => window.usedPercent === null) && (
-        <div className={classes.quotaMessage}>{t('meta_quota.empty_data')}</div>
-      )}
-      {data.windows.map((window, index) => {
-        const remaining = window.usedPercent === null ? null : 100 - window.usedPercent;
-        const resetDisplay = buildResetDisplay(
-          null,
-          window.resetAt === undefined ? null : window.resetAt * 1000,
-          now,
-          i18n.resolvedLanguage
-        );
-        const soon = window.id === soonestRowId;
-        const label =
-          window.id === 'window' && window.durationMinutes
-            ? window.durationMinutes % 60 === 0
-              ? t('meta_quota.window_duration_hours', { hours: window.durationMinutes / 60 })
-              : t('meta_quota.window_duration', { minutes: window.durationMinutes })
-            : t(`meta_quota.${window.id}`);
-        return (
-          <div key={window.id} className={classes.quotaRow}>
-            <div className={classes.quotaRowHeader}>
-              <span className={classes.quotaModel}>{label}</span>
-              <div className={classes.quotaMeta}>
-                <span className={classes.quotaPercent}>
-                  {remaining === null
-                    ? t('meta_quota.unknown')
-                    : t('meta_quota.remaining', { percent: Number(remaining.toFixed(1)) })}
-                </span>
-                {resetDisplay && (
-                  <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />
-                )}
+      <div className={classes.quotaMetaZone}>
+        {data.planName && (
+          <div className={classes.codexPlan}>
+            <span className={classes.codexPlanItem}>
+              <span className={classes.codexPlanLabel}>{t('meta_quota.plan')}</span>
+              <span className={classes.codexPlanValue}>{data.planName}</span>
+            </span>
+          </div>
+        )}
+      </div>
+      <div className={classes.quotaWindowsZone}>
+        {data.windows.every((window) => window.usedPercent === null) && (
+          <div className={classes.quotaMessage}>{t('meta_quota.empty_data')}</div>
+        )}
+        {data.windows.map((window, index) => {
+          const remaining = window.usedPercent === null ? null : 100 - window.usedPercent;
+          const resetDisplay = buildResetDisplay(
+            null,
+            window.resetAt === undefined ? null : window.resetAt * 1000,
+            now,
+            i18n.resolvedLanguage
+          );
+          const soon = window.id === soonestRowId;
+          const label =
+            window.id === 'window' && window.durationMinutes
+              ? window.durationMinutes % 60 === 0
+                ? t('meta_quota.window_duration_hours', { hours: window.durationMinutes / 60 })
+                : t('meta_quota.window_duration', { minutes: window.durationMinutes })
+              : t(`meta_quota.${window.id}`);
+          return (
+            <div key={window.id} className={classes.quotaRow}>
+              <div className={classes.quotaRowHeader}>
+                <span className={classes.quotaModel}>{label}</span>
+                <div className={classes.quotaMeta}>
+                  <span className={classes.quotaPercent}>
+                    {remaining === null
+                      ? t('meta_quota.unknown')
+                      : t('meta_quota.remaining', { percent: Number(remaining.toFixed(1)) })}
+                  </span>
+                  {resetDisplay && (
+                    <QuotaResetLabel display={resetDisplay} classes={classes} soon={soon} />
+                  )}
+                </div>
+              </div>
+              <div
+                role={remaining === null ? undefined : 'meter'}
+                aria-label={remaining === null ? undefined : label}
+                aria-valuemin={remaining === null ? undefined : 0}
+                aria-valuemax={remaining === null ? undefined : 100}
+                aria-valuenow={remaining ?? undefined}
+              >
+                <QuotaMeter percent={remaining} classes={classes} index={index} />
               </div>
             </div>
-            <div
-              role={remaining === null ? undefined : 'meter'}
-              aria-label={remaining === null ? undefined : label}
-              aria-valuemin={remaining === null ? undefined : 0}
-              aria-valuemax={remaining === null ? undefined : 100}
-              aria-valuenow={remaining ?? undefined}
-            >
-              <QuotaMeter percent={remaining} classes={classes} index={index} />
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </>
   );
 }

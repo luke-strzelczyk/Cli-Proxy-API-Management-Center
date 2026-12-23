@@ -23,7 +23,7 @@ export const QUOTA_SORT_MODES = ['default', 'soonest'] as const;
 
 export type QuotaSortMode = (typeof QUOTA_SORT_MODES)[number];
 
-/** Card layout (Even rows / Stacked / Compact), kept in localStorage across sessions. */
+/** Card layout (Rows / Even grid / Stacked / Compact), kept in localStorage across sessions. */
 export const QUOTA_CARD_LAYOUT_KEY = 'quotaPage.cardLayout';
 
 /** Column minimums and gaps for the Stacked and Compact layouts; Even rows uses `.grid`. */

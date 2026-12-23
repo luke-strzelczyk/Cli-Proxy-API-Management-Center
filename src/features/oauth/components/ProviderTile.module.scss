@@ -91,12 +91,14 @@
     border-radius: 14px;
   }
 
-  &:focus {
-    outline: none;
+  /* The ring belongs to the whole tile (::after); !important beats the global one on the label. */
+  &:focus,
+  &:focus-visible {
+    outline: none !important;
   }
 
   &:focus-visible::after {
-    outline: 2px solid var(--primary-color);
+    outline: 2px solid var(--primary-hover);
     outline-offset: 2px;
   }
 }
@@ -112,12 +114,12 @@
   line-height: 1.4;
   letter-spacing: 0.02em;
   color: var(--text-tertiary);
-  white-space: nowrap;
 }
 
+/* Wraps instead of cutting: the caption is the only explanation a tile carries. */
 .captionText {
-  @include text-ellipsis;
   min-width: 0;
+  text-wrap: pretty;
 }
 
 /* ---------- 状态 ---------- */
@@ -181,7 +183,6 @@
   .tile:hover {
     transform: translateY(-1px);
     border-color: var(--border-hover);
-    box-shadow: 0 12px 26px -16px rgb(0 0 0 / 0.18);
   }
 
   .tile:hover .trail {

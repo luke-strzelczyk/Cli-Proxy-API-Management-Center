@@ -34,8 +34,8 @@ const contrast = (a: string, b: string) => {
 const light = tokens('login-tokens-light');
 const dark = tokens('login-tokens-dark');
 const backgrounds = {
-  light: [light['login-bg'], '#ffffff'], // 暖纸底 + 纯白主题
-  dark: [dark['login-bg']],
+  light: [light['login-bg'], '#fcfbf7'], // lgb: paper canvas + card surface
+  dark: [dark['login-bg'], '#191919'],
 };
 
 describe('login palette', () => {
@@ -66,9 +66,9 @@ describe('login palette', () => {
 
   test('the transition veil matches the login background in every theme', () => {
     expect(veil).toContain(`background: ${light['login-bg']};`);
-    expect(veil).toMatch(
-      /html\[data-theme='white'\] \.login-reveal-veil \{\s*background: #ffffff;/
-    );
+    // lgb: sign-in keeps the brand paper in Pure White too, so 'white' has no override here.
+    expect(veil).not.toContain("data-theme='white'");
+    expect(palette).not.toContain("html[data-theme='white']");
     expect(veil).toMatch(
       new RegExp(
         `html\\[data-theme='dark'\\] \\.login-reveal-veil \\{\\s*background: ${dark['login-bg']};`

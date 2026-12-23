@@ -320,3 +320,9 @@ export const parseLogLine = (raw: string): ParsedLogLine => {
     message,
   };
 };
+
+/** `2026-12-23 10:13:43` → its date and clock parts, so a phone row can lead with the clock. */
+export const splitLogTimestamp = (timestamp: string): { date: string; time: string } => {
+  const match = timestamp.trim().match(/^(\d[\d/-]*\d)[T\s-]+(\d{1,2}:\d{2}.*)$/);
+  return match ? { date: match[1], time: match[2] } : { date: '', time: timestamp.trim() };
+};

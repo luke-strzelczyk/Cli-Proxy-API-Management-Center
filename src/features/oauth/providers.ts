@@ -7,7 +7,8 @@ import {
 import type { PluginListEntry } from '@/types';
 import iconMeta from '@/assets/icons/meta.svg';
 import iconCopilot from '@/assets/icons/copilot.svg';
-import iconCodex from '@/assets/icons/codex.svg';
+import iconOpenaiLight from '@/assets/icons/openai-light.svg';
+import iconOpenaiDark from '@/assets/icons/openai-dark.svg';
 import iconClaude from '@/assets/icons/claude.svg';
 import iconAntigravity from '@/assets/icons/antigravity.svg';
 // 赞助卡用的 App 图标版：K 与蓝点等比内缩进方块，蓝点不再顶出圆角
@@ -108,7 +109,7 @@ export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
     id: 'codex',
     label: 'Codex',
     titleKey: 'auth_login.codex_oauth_title',
-    icon: iconCodex,
+    icon: { light: iconOpenaiLight, dark: iconOpenaiDark },
     flow: 'browser',
   },
   {

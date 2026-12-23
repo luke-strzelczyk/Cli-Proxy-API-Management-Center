@@ -188,15 +188,16 @@ describe('OAuth provider gallery', () => {
     }
   });
 
-  test('overrides per-pool animations with equal specificity under reduced motion', () => {
-    const styles = readFileSync('src/features/oauth/components/SponsorCard.module.scss', 'utf8');
-    const reducedMotionStart = styles.indexOf('@media (prefers-reduced-motion: reduce)');
-    const poolAnimationStart = styles.indexOf(".pool[data-pool='#{$name}']");
-    expect(poolAnimationStart).toBeGreaterThanOrEqual(0);
-    expect(reducedMotionStart).toBeGreaterThan(poolAnimationStart);
-    // 属性选择器与每个光池的动画规则保持同等优先级；仅 .pool 无法覆盖动画。
-    expect(styles.slice(reducedMotionStart)).toMatch(
-      /\.pool\[data-pool\]\s*,[^{}]*\{\s*animation:\s*none;/
+  test('draws the Kimi card and its dialog in theme tokens, without a brand glow', () => {
+    for (const file of ['SponsorCard', 'OAuthFlowDialog']) {
+      const styles = readFileSync(`src/features/oauth/components/${file}.module.scss`, 'utf8');
+      expect(/#(?:1783ff|0a6fe6|0862cc|5cb8ff)\b/i.test(styles)).toBe(false);
+    }
+    const card = readFileSync('src/features/oauth/components/SponsorCard.module.scss', 'utf8');
+    expect(/gradient\(|box-shadow/.test(card)).toBe(false);
+    // The entrance and the waiting dot are the only animations left; both stop on request.
+    expect(card.slice(card.indexOf('@media (prefers-reduced-motion: reduce)'))).toMatch(
+      /\.card,\s*\.site\[data-status='waiting'\] \.statusDot \{\s*animation: none;/
     );
   });
 

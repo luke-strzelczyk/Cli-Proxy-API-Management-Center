@@ -3,6 +3,7 @@ import {
   countPendingLogLines,
   findVisibleLogAnchor,
   getLogAnchorAdjustment,
+  getLogTailPadding,
 } from '../src/features/logs/hooks/useLogScroller';
 
 describe('log scroll anchors', () => {
@@ -57,5 +58,34 @@ describe('pending filtered log lines', () => {
   test('an empty or initial snapshot has no pending lines', () => {
     expect(countPendingLogLines([], 207)).toBe(0);
     expect(countPendingLogLines([101, 207], null)).toBe(0);
+  });
+});
+
+describe('log tail padding', () => {
+  test('pushes the row cut by the top edge fully out of view', () => {
+    const rows = [
+      { id: 1, offset: -64, bottom: -24 },
+      { id: 2, offset: -24, bottom: 15.4 },
+      { id: 3, offset: 15.4, bottom: 55.4 },
+    ];
+    expect(getLogTailPadding(rows, 600)).toBe(16);
+  });
+
+  test('leaves a view that already starts on a row, fits whole, or is empty', () => {
+    expect(
+      getLogTailPadding(
+        [
+          { id: 1, offset: -40, bottom: 0 },
+          { id: 2, offset: 0, bottom: 40 },
+        ],
+        600
+      )
+    ).toBe(0);
+    expect(getLogTailPadding([{ id: 1, offset: 8, bottom: 48 }], 600)).toBe(0);
+    expect(getLogTailPadding([], 600)).toBe(0);
+  });
+
+  test('does not blank the panel to hide a very tall wrapped row', () => {
+    expect(getLogTailPadding([{ id: 1, offset: -900, bottom: 500 }], 600)).toBe(0);
   });
 });

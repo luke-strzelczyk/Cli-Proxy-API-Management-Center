@@ -1,15 +1,16 @@
 /**
  * Card layouts shared by card grids (quota cards, auth-file cards).
  *
+ * - rows: one full-width row per item, separated by hairlines (lgb default).
  * - even: CSS grid; every card in a row is as tall as the row.
  * - stacked: cards packed into equal-width columns, so a short card leaves no gap.
  * - compact: stacked columns of narrower glance cards that expand on demand.
  */
 
-export const CARD_LAYOUTS = ['even', 'stacked', 'compact'] as const;
+export const CARD_LAYOUTS = ['rows', 'even', 'stacked', 'compact'] as const;
 export type CardLayout = (typeof CARD_LAYOUTS)[number];
 
-export const DEFAULT_CARD_LAYOUT: CardLayout = 'even';
+export const DEFAULT_CARD_LAYOUT: CardLayout = 'rows';
 
 export const isCardLayout = (value: unknown): value is CardLayout =>
   typeof value === 'string' && (CARD_LAYOUTS as readonly string[]).includes(value);
@@ -36,6 +37,10 @@ export const writeCardLayout = (storageKey: string, layout: CardLayout) => {
     // ignore
   }
 };
+
+/** True for layouts whose cards are packed into measured columns. */
+export const isPackedLayout = (layout: CardLayout): boolean =>
+  layout === 'stacked' || layout === 'compact';
 
 /** Loading cards may grow to avoid overlap, but only settled cards may shrink. */
 export const updateStackedHeights = (

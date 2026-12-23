@@ -92,7 +92,9 @@
     "error_legacy_backend": "当前后端可使用 v0 管理接口，但不支持 v8。请将 CLIProxyAPI 升级至 v8 或更高版本后再使用此管理页面。",
     "error_server": "后端处理管理接口时发生错误，请查看服务日志",
     "error_cors": "跨域请求被阻止，请检查服务器配置",
-    "error_ssl": "SSL/TLS 证书验证失败"
+    "error_ssl": "SSL/TLS 证书验证失败",
+    "title": "登录",
+    "subtitle": "管理此代理的凭证、额度与路由。"
   },
   "header": {
     "refresh_all": "刷新全部",
@@ -313,8 +315,8 @@
     "pagination_prev": "上一页",
     "pagination_next": "下一页",
     "pagination_info": "第 {{current}} / {{total}} 页 · 共 {{count}} 个文件",
-    "search_label": "按名称、账号、类型、提供商或错误信息搜索凭证",
-    "search_placeholder": "名称、账号或错误，如 429；支持 * 通配",
+    "search_label": "按名称、账号、类型、提供商或错误信息（403、429、invalid）搜索凭证，支持 * 通配符",
+    "search_placeholder": "搜索凭证、提供商或错误…",
     "problem_filter_label": "状态筛选",
     "problem_filter_all": "全部",
     "problem_filter_enabled": "启用",
@@ -430,7 +432,15 @@
     "quota_refresh_single": "刷新额度",
     "quota_refresh_hint": "仅刷新该认证文件的额度",
     "quota_refresh_success": "已刷新 \"{{name}}\" 的额度",
-    "quota_refresh_failed": "刷新 \"{{name}}\" 的额度失败：{{message}}"
+    "quota_refresh_failed": "刷新 \"{{name}}\" 的额度失败：{{message}}",
+    "quota_refresh_all": "刷新额度",
+    "quota_refresh_all_hint": "加载本页凭证的额度",
+    "health_label": "凭证健康状况",
+    "health_live": "近期有流量",
+    "health_idle": "空闲",
+    "health_warning": "告警",
+    "health_problem": "不可用",
+    "health_disabled": "已停用"
   },
   "antigravity_subscription": {
     "plan_unknown": "未知",
@@ -1627,6 +1637,7 @@
   },
   "card_layout": {
     "label": "卡片布局",
+    "rows": "列表",
     "even": "等高行",
     "stacked": "堆叠",
     "compact": "紧凑",
@@ -1852,6 +1863,11 @@
     "invalid_enum": "请选择声明的枚举值"
   },
   "plugin_store": {
+    "pagination_label": "商店分页",
+    "pagination_range": "显示第 {{from}}–{{to}} 项，共 {{items}} 项",
+    "pagination_info": "第 {{current}} / {{total}} 页",
+    "pagination_prev": "上一页",
+    "pagination_next": "下一页",
     "description_show_more": "展开描述",
     "description_show_less": "收起描述",
     "source_name": "来源：{{source}}",

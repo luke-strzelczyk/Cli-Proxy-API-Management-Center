@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { prefersReducedMotion } from '@/hooks/motion';
+import { useOverflowFade } from '@/hooks/useOverflowFade';
 import {
   CONFIG_TAB_ICONS,
   CONFIG_TAB_IDS,
@@ -31,8 +32,9 @@ export function ConfigTabs({
   disabled = false,
   onChange,
 }: ConfigTabsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const listRef = useRef<HTMLDivElement | null>(null);
+  const fade = useOverflowFade(listRef, i18n.language);
   const buttonRefs = useRef<Partial<Record<ConfigTabId, HTMLButtonElement | null>>>({});
 
   // 移动端横滚时把激活 tab 带回视野中央；无溢出时不动，避免无谓的页面滚动。
@@ -69,6 +71,7 @@ export function ConfigTabs({
       role="tablist"
       aria-label={t('config_management.title')}
       ref={listRef}
+      {...fade}
     >
       {CONFIG_TAB_IDS.map((id) => {
         const Icon = CONFIG_TAB_ICONS[id];
