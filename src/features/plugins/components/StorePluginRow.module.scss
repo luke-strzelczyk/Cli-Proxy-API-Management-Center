@@ -45,7 +45,7 @@
 .descriptionToggle {
   @include button-reset;
 
-  border-radius: $radius-sm;
+  border-radius: $radius-s;
   color: var(--text-tertiary);
   font-size: 12px;
   font-weight: 600;
@@ -115,7 +115,7 @@ $meta-separator: 15px;
 
 .tagItem {
   padding: 0 6px;
-  border-radius: $radius-sm;
+  border-radius: $radius-s;
   background: var(--bg-tertiary);
   color: var(--text-secondary);
   font-size: 11px;
@@ -184,7 +184,7 @@ $meta-separator: 15px;
   gap: 0 12px;
   padding: $spacing-md;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
 
   .text {
     display: contents;

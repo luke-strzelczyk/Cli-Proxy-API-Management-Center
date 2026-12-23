@@ -8,7 +8,7 @@
 /* ---------- 壳层：局部改写全局 modal 的头/体/脚与动效 ---------- */
 
 :global(.modal).dialog {
-  border-radius: 18px;
+  border-radius: $radius-card;
   transform-origin: 50% 45%;
 
   /* 全局 modal 是回弹放大 + 收缩到 0；这里换成 Premium 档：无回弹、退出更快 */
@@ -76,7 +76,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-secondary);
@@ -174,7 +174,7 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--text-primary) 30%, transparent);
   text-underline-offset: 3px;
-  border-radius: 4px;
+  border-radius: $radius-s;
   transition: text-decoration-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
 
   &:focus-visible {
@@ -185,7 +185,7 @@
 
 .alert {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px solid color-mix(in srgb, var(--viz-failure) 28%, transparent);
   background: color-mix(in srgb, var(--viz-failure) 8%, transparent);
   color: color-mix(in srgb, var(--viz-failure) 82%, var(--text-primary));
@@ -273,7 +273,7 @@
 
 .optional {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: $radius-s;
   border: 1px solid var(--border-color);
   font-family: $font-mono;
   font-size: 10.5px;
@@ -299,7 +299,7 @@
   gap: 6px;
   height: 38px;
   padding: 0 4px 0 12px;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   min-width: 0;
@@ -327,7 +327,7 @@
   flex: 1;
   height: 10px;
   margin-right: 8px;
-  border-radius: 999px;
+  border-radius: $radius-round;
   background: linear-gradient(
     90deg,
     var(--bg-tertiary) 0%,
@@ -358,7 +358,7 @@
 
 .code {
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px dashed var(--border-primary);
   background: var(--bg-secondary);
   font-family: $font-mono;
@@ -383,7 +383,7 @@
   min-width: 0;
   height: 36px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: $radius-item;
   font-family: $font-mono;
   font-size: 12px;
 
@@ -420,7 +420,7 @@
   flex-shrink: 0;
   height: 36px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: $radius-control;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;

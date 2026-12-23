@@ -55,7 +55,7 @@
   background: none;
   cursor: pointer;
   padding: 8px 11px 11px;
-  border-radius: 8px 8px 0 0;
+  border-radius: $radius-item $radius-item 0 0;
   font-size: 13px;
   font-weight: 550;
   color: var(--text-secondary);
@@ -71,7 +71,7 @@
     right: 10px;
     bottom: 0;
     height: 2px;
-    border-radius: $radius-full;
+    border-radius: $radius-round;
     background: transparent;
     transition: background-color var(--dur-hover) var(--ease-out-strong);
   }
@@ -112,7 +112,7 @@
   text-align: center;
   color: var(--text-secondary);
   padding: 0 6px;
-  border-radius: $radius-full;
+  border-radius: $radius-round;
   background: color-mix(in srgb, var(--text-primary) 7%, transparent);
 
   .tabActive & {
@@ -150,7 +150,7 @@
   margin: 3px 0 6px auto;
   padding: 0 5px 0 12px;
   border: 1px solid color-mix(in srgb, var(--amber-color) 26%, var(--border-color));
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background:
     radial-gradient(
       140% 160% at 0% 0%,

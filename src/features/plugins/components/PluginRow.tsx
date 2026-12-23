@@ -223,14 +223,14 @@ export function PluginRow({
 export function PluginRowSkeleton() {
   return (
     <div className={styles.row} aria-hidden="true">
-      <Skeleton width={40} height={40} rounded={10} />
+      <Skeleton width={40} height={40} rounded={8} />
       <div className={styles.text}>
         <Skeleton width="38%" height={14} rounded={4} />
         <Skeleton width="56%" height={12} rounded={4} />
       </div>
       <div className={styles.actions}>
-        <Skeleton width={32} height={32} rounded={8} />
-        <Skeleton width={32} height={32} rounded={8} />
+        <Skeleton width={32} height={32} rounded={6} />
+        <Skeleton width={32} height={32} rounded={6} />
         <span className={styles.toggle}>
           <Skeleton width={44} height={24} rounded={999} />
         </span>

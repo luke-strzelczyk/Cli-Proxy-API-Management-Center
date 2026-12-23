@@ -333,7 +333,7 @@ export function RoutingPage() {
       return (
         <div className={styles.skeletons} aria-busy="true" aria-label={t('routing.loading')}>
           {[0, 1, 2].map((index) => (
-            <Skeleton key={index} height={96} />
+            <Skeleton key={index} height={96} rounded={12} />
           ))}
         </div>
       );

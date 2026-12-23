@@ -61,7 +61,7 @@
   text-transform: uppercase;
   color: var(--text-tertiary);
   padding: 1px 6px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   border: 1px solid var(--border-color);
 }
 
@@ -72,7 +72,7 @@
   color: var(--failure-badge-text);
   background: var(--failure-badge-bg);
   border: 1px solid var(--failure-badge-border);
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   padding: 1px 7px;
   white-space: nowrap;
 }

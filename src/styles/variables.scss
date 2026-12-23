@@ -20,10 +20,19 @@ $spacing-xl: 32px;
 $spacing-2xl: 48px;
 
 // 圆角
-$radius-sm: 0;   // letsgobold: sharp corners everywhere
-$radius-md: 0;
-$radius-lg: 0;
-$radius-full: 9999px;
+// Field OS shape scale. Pick the step by role, not by size. The same values are CSS custom
+// properties in lgb.scss, for inline styles.
+$radius-s: 4px; // checkboxes, marks, small badges and tags, kbd, log badges, Gantt bars
+$radius-control: 6px; // buttons, icon buttons, compact controls, active segmented options
+$radius-item: 8px; // sidebar items, inputs, search, selects, nested tiles, notices, segmented tracks, tooltips
+$radius-card: 12px; // cards, panels, dialogs, popovers, menus, floating bars, drawer leading edges
+$radius-round: 999px; // toggles, count badges, thin bar caps; circles use 50%
+
+// Upstream names, so merged modules land on the scale.
+$radius-sm: $radius-control;
+$radius-md: $radius-item;
+$radius-lg: $radius-card;
+$radius-full: $radius-round;
 
 // 阴影
 $shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);

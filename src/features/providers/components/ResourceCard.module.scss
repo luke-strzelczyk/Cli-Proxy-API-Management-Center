@@ -1,7 +1,7 @@
 @use '../../../styles/mixins' as *;
 
 /* ============================================================
- * 资源卡片 — 与凭证卡同配方（14px 圆角 / 1px 边框 / 82% 透感纸面）
+ * 资源卡片 — 与凭证卡同配方（12px 圆角 / 1px 边框 / 82% 透感纸面）
  * 身份 → 端点 → 能力 → 健康 → 操作；停用时弱化内容，操作区保持清晰。
  * ============================================================ */
 
@@ -12,7 +12,7 @@
   gap: 14px;
   min-width: 0;
   padding: 16px;
-  border-radius: 14px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   transition:
@@ -92,7 +92,7 @@
   letter-spacing: -0.005em;
   color: var(--text-primary);
   @include text-ellipsis;
-  border-radius: 4px;
+  border-radius: $radius-s;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
@@ -119,7 +119,7 @@
 .stateBadge {
   flex-shrink: 0;
   padding: 2px 8px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
@@ -145,7 +145,7 @@
   line-height: 1.5;
   color: var(--text-secondary);
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: $radius-item;
   background: color-mix(in srgb, var(--text-primary) 4%, transparent);
   @include text-ellipsis;
 }
@@ -167,7 +167,7 @@
   align-items: baseline;
   gap: 5px;
   padding: 2px 8px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   font-family: $font-mono;
   font-size: 11.5px;
   font-weight: 650;
@@ -273,7 +273,7 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: $radius-control;
   border: 1px solid var(--border-color);
   background: transparent;
   color: var(--text-secondary);

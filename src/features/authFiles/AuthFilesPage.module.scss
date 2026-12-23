@@ -31,7 +31,7 @@
   color: var(--failure-badge-text);
   background: var(--bg-error-light);
   border: 1px solid var(--warning-border);
-  border-radius: 10px;
+  border-radius: $radius-item;
   padding: 9px 12px;
   overflow-wrap: anywhere;
 }
@@ -47,6 +47,8 @@
 
 /* lgb: Rows layout. One flat panel; hairlines separate the credentials. */
 .rows {
+  @include rounded-rows;
+
   container: credential-rows / inline-size;
   border: 1px solid var(--border-color);
   background: var(--bg-primary);

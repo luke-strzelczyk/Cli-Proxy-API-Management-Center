@@ -79,7 +79,7 @@
   cursor: pointer;
   background: var(--text-primary);
   color: var(--bg-secondary);
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   height: 36px;
   padding: 0 16px;
   font-size: 13px;
@@ -119,6 +119,7 @@
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--border-primary);
+  border-radius: $radius-control;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 13px;
@@ -148,7 +149,7 @@
   cursor: pointer;
   background: none;
   color: var(--text-secondary);
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   height: 36px;
   padding: 0 10px;
   font-size: 13px;

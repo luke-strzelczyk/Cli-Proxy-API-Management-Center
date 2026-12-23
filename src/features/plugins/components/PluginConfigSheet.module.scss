@@ -35,7 +35,7 @@
   margin: 0;
   flex-direction: column;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   background: var(--bg-secondary);
   overflow: hidden;
 
@@ -95,7 +95,7 @@
   min-height: 148px;
   resize: vertical;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   padding: 10px 12px;
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -112,7 +112,7 @@
 
 .fieldError {
   padding: 8px 10px;
-  border-radius: $radius-sm;
+  border-radius: $radius-item;
   background: var(--bg-error-light);
   color: var(--danger-color);
   font-size: 12px;
@@ -181,7 +181,7 @@
   &:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: $radius-s;
   }
 
   @media (hover: hover) and (pointer: fine) {

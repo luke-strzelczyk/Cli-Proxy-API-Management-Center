@@ -53,7 +53,7 @@
   min-width: 0;
   height: 36px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: var(--bg-primary);
   color: var(--text-secondary);
 
@@ -103,7 +103,7 @@
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: $radius-control;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -134,7 +134,7 @@
   button[aria-haspopup='listbox'] {
     height: 36px;
     border-color: var(--border-color);
-    border-radius: 10px;
+    border-radius: $radius-item;
     background: var(--bg-primary);
     box-shadow: none;
     color: var(--text-secondary);
@@ -185,7 +185,7 @@
   color: var(--failure-badge-text);
   background: var(--bg-error-light);
   border: 1px solid var(--warning-border);
-  border-radius: 10px;
+  border-radius: $radius-item;
   padding: 9px 12px;
   overflow-wrap: anywhere;
 }
@@ -203,6 +203,8 @@
 
 /* lgb: Rows layout. One flat panel; hairlines separate the credentials. */
 .rows {
+  @include rounded-rows;
+
   container: credential-rows / inline-size;
   border: 1px solid var(--border-color);
   background: var(--bg-primary);

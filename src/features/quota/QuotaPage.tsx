@@ -474,7 +474,11 @@ export function QuotaPage() {
         {loading ? (
           <div className={layout === 'rows' ? styles.rows : styles.grid} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={layout === 'rows' ? 112 : 168} />
+              <Skeleton
+                key={index}
+                height={layout === 'rows' ? 112 : 168}
+                rounded={layout === 'rows' ? undefined : 12}
+              />
             ))}
           </div>
         ) : isEmpty ? (

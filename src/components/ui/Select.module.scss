@@ -19,7 +19,7 @@
   height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border-primary);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-size: 13px;
@@ -70,7 +70,7 @@
   position: fixed;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   padding: 4px;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -84,7 +84,7 @@
 
 .option {
   padding: 8px 12px;
-  border-radius: $radius-md;
+  border-radius: $radius-control;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-primary);

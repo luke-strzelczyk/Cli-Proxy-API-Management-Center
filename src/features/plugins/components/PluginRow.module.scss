@@ -39,7 +39,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-tertiary);
@@ -53,7 +53,6 @@
   @include mobile {
     width: 36px;
     height: 36px;
-    border-radius: 9px;
   }
 }
 
@@ -128,7 +127,7 @@
   align-self: center;
   padding: 1px 6px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
+  border-radius: $radius-s;
   color: var(--text-secondary);
   font-size: 11px;
   font-weight: 500;
@@ -263,7 +262,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: $radius-md;
+  border-radius: $radius-control;
   color: var(--text-tertiary);
   cursor: pointer;
   text-decoration: none;
@@ -304,7 +303,7 @@
   gap: 6px;
   margin-left: 10px;
   padding: 0 14px;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: var(--bg-tertiary);
   color: var(--text-primary);
   font-size: 12.5px;

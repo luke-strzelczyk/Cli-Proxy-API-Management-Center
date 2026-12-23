@@ -128,6 +128,7 @@
   max-width: 400px;
   padding: 32px;
   border: 1px solid var(--border-color);
+  border-radius: $radius-card;
   background: var(--bg-primary);
 
   @media (max-width: $breakpoint-mobile) {
@@ -237,7 +238,7 @@
 .splashLogo {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: $radius-card;
   object-fit: cover;
 }
 
@@ -265,7 +266,7 @@
   width: 120px;
   height: 2px;
   margin-top: 4px;
-  border-radius: $radius-full;
+  border-radius: $radius-round;
   background: var(--login-loader-track);
   overflow: hidden;
 }
@@ -273,7 +274,7 @@
 .splashLoaderBar {
   width: 40%;
   height: 100%;
-  border-radius: $radius-full;
+  border-radius: $radius-round;
   background: var(--login-loader-bar);
   animation: splashLoading 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }

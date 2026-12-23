@@ -9,7 +9,7 @@
   flex-shrink: 0;
   width: var(--brand-logo-size);
   height: var(--brand-logo-size);
-  border-radius: calc(var(--brand-logo-size) * 0.28);
+  border-radius: $radius-control;
   background: color-mix(in srgb, var(--text-primary) 5%, transparent);
   box-sizing: border-box;
 }

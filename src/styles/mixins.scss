@@ -57,6 +57,30 @@
   }
 }
 
+// lgb: corners for a bordered panel of flush children. Each end child takes the panel's inner
+// radius, so the panel needs no `overflow: hidden` and tooltips and focus rings stay whole.
+@mixin rounded-rows {
+  $inner: calc(#{$radius-card} - 1px);
+
+  border-radius: $radius-card;
+
+  > :not(:first-child):not(:last-child) {
+    border-radius: 0;
+  }
+
+  > :first-child {
+    border-radius: $inner $inner 0 0;
+  }
+
+  > :last-child {
+    border-radius: 0 0 $inner $inner;
+  }
+
+  > :only-child {
+    border-radius: $inner;
+  }
+}
+
 // 按钮重置
 @mixin button-reset {
   border: none;

@@ -54,7 +54,7 @@
   padding: 3px;
   gap: 2px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: var(--bg-primary);
 }
 
@@ -82,7 +82,7 @@
 .segment {
   padding: 5px 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: $radius-control;
   background: transparent;
   color: var(--text-tertiary);
 
@@ -96,7 +96,7 @@
 .replay {
   padding: 7px 14px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-control;
   background: var(--bg-primary);
   color: var(--text-primary);
 }

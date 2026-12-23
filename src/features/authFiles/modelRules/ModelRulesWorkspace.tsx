@@ -271,11 +271,11 @@ export function ModelRulesWorkspace({
       {status === 'loading' ? (
         <div className={styles.workspace} aria-busy="true" aria-label={t('common.loading')}>
           <div className={styles.railSkeleton} aria-hidden="true">
-            <Skeleton height={220} rounded={16} />
+            <Skeleton height={220} rounded={12} />
           </div>
           <div className={styles.stage} aria-hidden="true">
-            <Skeleton height={148} rounded={16} />
-            <Skeleton height={148} rounded={16} />
+            <Skeleton height={148} rounded={12} />
+            <Skeleton height={148} rounded={12} />
           </div>
         </div>
       ) : status === 'unsupported' ? (

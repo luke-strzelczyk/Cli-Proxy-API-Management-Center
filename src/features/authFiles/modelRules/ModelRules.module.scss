@@ -3,7 +3,7 @@
 /* ============================================================
  * 模型规则工作台（OAuth 模型禁用 / 模型别名共用）
  *
- * 语汇跟随凭证库：紧排大标题 + mono 遥测行 + 16px 圆角纸面面板。
+ * 语汇跟随凭证库：紧排大标题 + mono 遥测行 + 12px 圆角纸面面板。
  * 布局：左侧 provider 导轨（筛选 + 新增入口），右侧整列留给内容——
  * 别名的清单与图谱都拿到完整宽度，不再被挤在半张卡片里。
  * ============================================================ */
@@ -71,7 +71,7 @@
   margin-left: -6px;
   padding: 5px 9px 5px 4px;
   border: 0;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: none;
   cursor: pointer;
   font-size: 12.5px;
@@ -149,7 +149,7 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border-radius: $radius-full;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-tertiary);
 }
@@ -159,7 +159,7 @@
   background: none;
   cursor: pointer;
   padding: 6px 14px;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   font-size: 12.5px;
   font-weight: 550;
   line-height: 1.3;
@@ -199,7 +199,7 @@
 }
 
 .notice {
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   padding: clamp(16px, 2vw, 20px);
@@ -219,7 +219,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
   max-height: calc(100vh - 120px);
@@ -242,7 +242,7 @@
   flex-shrink: 0;
   padding: 7px 9px;
   border: 0;
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: none;
   cursor: pointer;
   text-align: left;
@@ -363,7 +363,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
 }
@@ -383,7 +383,7 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
   background: var(--floating-surface, var(--bg-secondary));
   color: var(--text-tertiary);
@@ -478,7 +478,7 @@
   align-items: center;
   gap: 6px;
   border: 0;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: none;
   cursor: pointer;
   padding: 7px 10px;
@@ -562,7 +562,7 @@
   height: 34px;
   padding: 0 10px;
   border-color: transparent;
-  border-radius: 8px;
+  border-radius: $radius-item;
   background: transparent;
   font-family: $font-mono;
   font-size: 12.5px;
@@ -614,7 +614,7 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: $radius-control;
   background: none;
   cursor: pointer;
   color: var(--text-quaternary);
@@ -645,7 +645,7 @@
   flex: 0 1 320px;
   height: 36px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-quaternary);
@@ -683,7 +683,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
 }

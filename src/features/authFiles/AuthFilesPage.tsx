@@ -712,7 +712,11 @@ export function AuthFilesPage() {
         {loading ? (
           <div className={gridClasses} aria-hidden="true">
             {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-              <Skeleton key={index} height={rowsMode ? 128 : 206} />
+              <Skeleton
+                key={index}
+                height={rowsMode ? 128 : 206}
+                rounded={rowsMode ? undefined : 12}
+              />
             ))}
           </div>
         ) : isFirstRunEmpty ? (

@@ -1,5 +1,4 @@
 $field-height: 44px;
-$field-radius: 10px;
 
 @keyframes fieldRise {
   from {
@@ -78,7 +77,7 @@ $field-radius: 10px;
   text-decoration-color: var(--text-tertiary);
   text-underline-offset: 3px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: $radius-s;
   transition: text-decoration-color var(--dur-hover) ease;
 
   @media (hover: hover) and (pointer: fine) {
@@ -102,7 +101,7 @@ $field-radius: 10px;
   width: 100%;
   height: $field-height;
   padding: 0 14px;
-  border-radius: $field-radius;
+  border-radius: $radius-item;
   border: 1px solid var(--text-tertiary);
   background: var(--login-field-bg);
   color: var(--text-primary);
@@ -177,7 +176,7 @@ $field-radius: 10px;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: $radius-control;
   background: transparent;
   color: var(--text-tertiary);
   cursor: pointer;
@@ -231,7 +230,7 @@ $field-radius: 10px;
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: $field-radius;
+  border-radius: $radius-control;
   background: var(--login-submit-bg);
   color: var(--login-submit-fg);
   font: inherit;

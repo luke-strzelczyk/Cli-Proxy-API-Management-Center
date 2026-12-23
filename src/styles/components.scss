@@ -6,7 +6,7 @@
   justify-content: center;
   gap: $spacing-sm;
   border: 1px solid transparent;
-  border-radius: $radius-md;
+  border-radius: $radius-control;
   min-height: 36px;
   padding: 0 14px;
   font-size: 13.5px;
@@ -93,7 +93,7 @@
 textarea {
   width: 100%;
   border: 1px solid var(--border-primary);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   padding: 8px 12px;
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -156,7 +156,7 @@ textarea {
 .card {
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   box-shadow: var(--shadow);
   padding: $spacing-lg;
 }
@@ -187,7 +187,7 @@ textarea {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   font-size: 13px;
   border: 1px solid var(--border-color);
   margin-bottom: $spacing-md;
@@ -222,7 +222,7 @@ textarea {
 
 .pill {
   padding: 4px 10px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   background: var(--bg-secondary);
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
@@ -299,7 +299,7 @@ textarea {
 
 .modal {
   background: var(--bg-primary);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   box-shadow: var(--floating-shadow);
   max-width: 100%;
@@ -358,6 +358,7 @@ textarea {
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
+  border-radius: $radius-control;
   color: var(--text-secondary);
   cursor: pointer;
   display: inline-flex;
@@ -423,7 +424,6 @@ textarea {
 
   .modal {
     max-height: calc(100vh - #{$spacing-md * 2});
-    border-radius: $radius-md;
   }
 
   @supports (height: 100dvh) {
@@ -472,7 +472,7 @@ textarea {
 
 .empty-state {
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   padding: $spacing-lg;
   background: var(--bg-primary);
   display: flex;
@@ -537,7 +537,7 @@ textarea {
 
 .item-row {
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   padding: $spacing-md;
   background: var(--bg-primary);
   display: flex;
@@ -573,7 +573,7 @@ textarea {
 .error-box {
   background: var(--failure-badge-bg);
   border: 1px solid var(--failure-badge-border);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   padding: $spacing-sm $spacing-md;
   color: var(--failure-badge-text);
 }

@@ -12,7 +12,7 @@
   height: 48px;
   padding: 0 6px 0 2px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: var(--bg-secondary);
   color: var(--text-primary);
   cursor: grab;
@@ -87,7 +87,7 @@
   flex-shrink: 0;
   width: 20px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: $radius-control;
   color: var(--text-quaternary);
   cursor: inherit;
   transition: color var(--dur-hover) var(--ease-out-strong);
@@ -105,7 +105,7 @@
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: $radius-control;
   background: var(--bg-primary);
   overflow: hidden;
   font-size: 12px;
@@ -157,7 +157,7 @@
 .chip {
   flex-shrink: 0;
   padding: 2px 7px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   background: var(--bg-tertiary);
   font-size: 11px;
   line-height: 1.4;
@@ -177,7 +177,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: $radius-control;
   color: var(--text-tertiary);
   cursor: pointer;
   transition:
@@ -213,7 +213,7 @@
   max-width: 240px;
   padding: 4px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-card;
   background: var(--floating-surface);
   box-shadow: var(--floating-shadow);
   cursor: default;
@@ -223,7 +223,7 @@
   button {
     @include button-reset;
     padding: 8px 10px;
-    border-radius: 7px;
+    border-radius: $radius-control;
     font-size: 13px;
     text-align: left;
     color: var(--text-primary);

@@ -389,7 +389,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
         <Skeleton height={40} />
         <div className={styles.skeletonGrid}>
           {[0, 1, 2].map((key) => (
-            <Skeleton key={key} height={236} />
+            <Skeleton key={key} height={236} rounded={12} />
           ))}
         </div>
       </div>

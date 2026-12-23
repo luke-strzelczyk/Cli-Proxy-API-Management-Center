@@ -1,7 +1,7 @@
 @use '../../../../styles/mixins' as *;
 
 /* 区块编辑器（API 密钥 / 字符串列表 / 插件源认证 / 载荷规则）的共享样式。
-   规则从旧 VisualConfigEditor.module.scss 收编，几何统一到 10px 圆角并引用动效 tokens。 */
+   规则从旧 VisualConfigEditor.module.scss 收编，几何统一到 8px 圆角并引用动效 tokens。 */
 
 /* ---------- 可展开输入 ---------- */
 
@@ -83,7 +83,7 @@
 
 .emptyState {
   border: 1px dashed var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   padding: 16px;
   color: var(--text-secondary);
   text-align: center;
@@ -98,7 +98,7 @@
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: color-mix(in srgb, var(--bg-secondary) 64%, transparent);
 }
 
@@ -272,7 +272,7 @@
 .strengthSegment {
   flex: 1;
   height: 4px;
-  border-radius: $radius-full;
+  border-radius: $radius-round;
   overflow: hidden;
   // 轨道 = 填充色的淡化步阶，未点亮的段也带着当前状态
   background: color-mix(in srgb, var(--strength-color) 16%, transparent);
@@ -336,7 +336,7 @@
   gap: 12px;
   padding: 14px;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: color-mix(in srgb, var(--bg-secondary) 42%, transparent);
 }
 

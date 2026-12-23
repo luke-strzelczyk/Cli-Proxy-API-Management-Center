@@ -41,7 +41,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-item;
   background: var(--bg-secondary);
 
   > * + * {
@@ -174,7 +174,7 @@
   }
 
   &:focus-visible {
-    border-radius: $radius-sm;
+    border-radius: $radius-s;
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
   }

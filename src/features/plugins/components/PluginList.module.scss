@@ -13,7 +13,7 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   background: var(--bg-primary);
 }
 
@@ -83,7 +83,7 @@
   gap: $spacing-md;
   padding: 12px $spacing-md;
   border: 1px solid var(--destructive-30);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   background: var(--bg-error-light);
   color: var(--danger-color);
   font-size: 14px;
@@ -111,7 +111,7 @@
   min-width: 0;
   padding: 12px $spacing-md;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   font-size: 13px;
   line-height: 1.55;
 }

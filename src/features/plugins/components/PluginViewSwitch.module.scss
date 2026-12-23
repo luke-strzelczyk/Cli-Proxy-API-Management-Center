@@ -1,7 +1,7 @@
 @use '../../../styles/mixins' as *;
 
 /* ============================================================
- * 已安装 / 商店 分段控件：与 ModeSwitch 同语汇（胶囊底 + 浮起的激活段），
+ * 已安装 / 商店 分段控件：与 ModeSwitch 同语汇（8px 圆角底 + 浮起的激活段），
  * 激活底块是一块独立的指示器，只用 transform 滑动。两段等宽，位移恒为自身宽度。
  * ============================================================ */
 
@@ -12,7 +12,7 @@
   flex-shrink: 0;
   padding: 3px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-full;
+  border-radius: $radius-item;
   background: var(--bg-tertiary);
   isolation: isolate;
 }
@@ -24,7 +24,7 @@
   bottom: 3px;
   left: 3px;
   width: calc(50% - 3px);
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: var(--floating-surface, var(--bg-primary));
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.12),
@@ -46,7 +46,7 @@
   justify-content: center;
   gap: 7px;
   padding: 0 16px;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 550;

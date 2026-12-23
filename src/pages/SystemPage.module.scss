@@ -45,7 +45,7 @@
   flex-direction: column;
   gap: 6px;
   padding: $spacing-md $spacing-lg;
-  border-radius: $radius-lg;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
   text-align: left;
@@ -182,7 +182,7 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   border: 1px solid var(--border-color);
   background-color: var(--bg-secondary);
   font-family: $font-mono;
@@ -224,7 +224,7 @@
   padding: $spacing-md $spacing-lg;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: $radius-lg;
+  border-radius: $radius-item;
   text-decoration: none;
   color: inherit;
   transition: all 0.2s ease;
@@ -243,6 +243,7 @@
   width: 36px;
   height: 36px;
   border: 1px solid var(--border-color);
+  border-radius: $radius-control;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   flex-shrink: 0;

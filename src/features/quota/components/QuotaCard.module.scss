@@ -1,7 +1,7 @@
 @use '../../../styles/mixins' as *;
 
 /* ============================================================
- * 额度卡片 — 继承凭证卡 statTile 配方（14px 圆角 / 1px 边框 / 82% 透感纸面）。
+ * 额度卡片 — 继承凭证卡 statTile 配方（12px 圆角 / 1px 边框 / 82% 透感纸面）。
  * 提供商身份只由图标承载（混合网格下五色渐变卡底会互相打架，已退役）。
  * 遥测内容一律 mono + tabular-nums。
  * ============================================================ */
@@ -12,7 +12,7 @@
   flex-direction: column;
   gap: 11px;
   padding: 15px 16px;
-  border-radius: 14px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   transition:
@@ -80,7 +80,7 @@
   margin-left: auto;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: $radius-control;
   background: none;
   color: var(--text-tertiary);
   cursor: pointer;
@@ -132,7 +132,7 @@
   padding: 12px 10px;
   cursor: pointer;
   border: 1px dashed var(--border-color);
-  border-radius: 10px;
+  border-radius: $radius-item;
   background: none;
   color: var(--text-tertiary);
   transition:
@@ -194,7 +194,7 @@
 .skeletonLabel,
 .skeletonTrack {
   display: block;
-  border-radius: $radius-full;
+  border-radius: $radius-round;
   background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
   background-image: linear-gradient(
     90deg,
@@ -246,7 +246,7 @@
   color: var(--failure-badge-text);
   background: color-mix(in srgb, var(--viz-failure) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--viz-failure) 32%, transparent);
-  border-radius: 9px;
+  border-radius: $radius-item;
   padding: 8px 10px;
   overflow-wrap: anywhere;
 }
@@ -267,7 +267,7 @@
   gap: 5px;
   cursor: pointer;
   border: 1px solid var(--border-color);
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: none;
   padding: 5px 11px;
   font-size: 11.5px;
@@ -326,6 +326,7 @@
   align-items: start;
   padding: 18px 20px;
   border: 0;
+  border-radius: inherit; // the page rounds the end wrappers (rounded-rows)
   background: transparent;
 
   .head {

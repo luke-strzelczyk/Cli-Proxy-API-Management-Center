@@ -86,7 +86,7 @@
   align-items: center;
   gap: 6px;
   padding: 11px 20px;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -177,6 +177,7 @@
   gap: clamp($spacing-lg, 3vw, 40px);
   padding: $spacing-lg;
   border: 1px solid var(--border-color);
+  border-radius: $radius-card;
   background: var(--bg-primary);
 
   @include mobile {
@@ -223,7 +224,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 9px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   border: 1px solid color-mix(in srgb, var(--viz-success) 35%, transparent);
   background: color-mix(in srgb, var(--viz-success) 8%, transparent);
   font-family: $font-mono;
@@ -337,6 +338,7 @@
   gap: 6px;
   padding: 20px $spacing-lg;
   border: 1px solid var(--border-color);
+  border-radius: $radius-card;
   background: var(--bg-primary);
 
   @include mobile {
@@ -416,7 +418,7 @@
   flex-direction: column;
   gap: $spacing-md;
   padding: clamp($spacing-lg, 2.4vw, 28px);
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
 }
@@ -663,7 +665,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
   font-size: 12px;
@@ -733,7 +735,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   border: 1px solid var(--border-color);
   font-size: 12px;
   color: var(--text-secondary);
@@ -783,7 +785,7 @@
   align-items: center;
   gap: $spacing-md;
   padding: $spacing-md $spacing-lg;
-  border-radius: 14px;
+  border-radius: $radius-card;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--bg-primary) 76%, transparent);
   text-decoration: none;
@@ -837,7 +839,7 @@
   flex-shrink: 0;
   width: 36px;
   height: 36px;
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: color-mix(in srgb, var(--text-primary) 6%, transparent);
   color: var(--text-primary);

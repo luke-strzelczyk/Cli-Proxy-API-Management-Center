@@ -20,7 +20,7 @@
   padding: 0 12px;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 13px;
@@ -126,7 +126,7 @@
   margin-top: 6px;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   background: var(--bg-secondary);
   transform-origin: top;
   animation: excluded-panel-in var(--dur-hover, 200ms) var(--ease-out-strong, ease-out) both;
@@ -170,7 +170,7 @@
   width: 100%;
   padding: 6px 10px 6px 32px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
+  border-radius: $radius-item;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 12px;
@@ -205,7 +205,7 @@
   align-items: center;
   gap: $spacing-sm;
   padding: 7px 8px;
-  border-radius: $radius-sm;
+  border-radius: $radius-control;
   cursor: pointer;
   transition: background-color var(--dur-press, 160ms) var(--ease-out-strong, ease-out);
 
@@ -239,7 +239,7 @@
   width: 16px;
   height: 16px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
+  border-radius: $radius-s;
   background: var(--bg-primary);
   transition:
     background-color var(--dur-press, 160ms) var(--ease-out-strong, ease-out),
@@ -276,7 +276,7 @@
   flex-shrink: 0;
   padding: 2px 6px;
   border: 1px dashed color-mix(in srgb, var(--primary-color) 38%, var(--border-color));
-  border-radius: $radius-full;
+  border-radius: $radius-s;
   color: var(--text-secondary);
   font-size: 10px;
 }
@@ -323,7 +323,7 @@
 .footerButton {
   padding: 4px 8px;
   border: 0;
-  border-radius: $radius-sm;
+  border-radius: $radius-control;
   background: transparent;
   color: var(--text-secondary);
   font-size: 11px;
@@ -367,7 +367,7 @@
   margin-top: 6px;
   padding: 12px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
+  border-radius: $radius-item;
   background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: 12px;
@@ -377,7 +377,7 @@
   flex-shrink: 0;
   padding: 4px 10px;
   border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
+  border-radius: $radius-control;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-size: 11px;

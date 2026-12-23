@@ -32,7 +32,7 @@
   max-width: min(26rem, 100%);
   padding: 0.625rem 0.625rem 0.625rem 0.875rem;
   border: 1px solid var(--border-primary);
-  border-radius: $radius-lg;
+  border-radius: $radius-card;
   background: var(--floating-surface);
   box-shadow: var(--floating-shadow);
   color: var(--text-primary);
@@ -106,7 +106,7 @@
   height: 2rem;
   padding: 0;
   border: none;
-  border-radius: $radius-md;
+  border-radius: $radius-control;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;

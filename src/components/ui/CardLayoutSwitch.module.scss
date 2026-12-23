@@ -1,4 +1,4 @@
-/* Same pill as the auth-files status filter (AuthFilesToolbar .segmented), icon-only. */
+/* Same segmented control as the auth-files status filter (AuthFilesToolbar .segmented), icon-only. */
 .switch {
   display: inline-flex;
   flex: none;
@@ -6,7 +6,7 @@
   gap: 0;
   height: 36px;
   padding: 2px;
-  border-radius: $radius-full;
+  border-radius: $radius-item;
   border: 1px solid var(--border-color);
   background: var(--bg-tertiary);
 }
@@ -18,7 +18,7 @@
   width: 34px;
   height: 100%;
   border: 0;
-  border-radius: $radius-full;
+  border-radius: $radius-control;
   background: none;
   color: var(--text-secondary);
   cursor: pointer;
