@@ -25,11 +25,23 @@
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
+}
 
-  span:last-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
+.accountName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plan {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: $radius-s;
+  background: var(--bg-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
 }
 
 .field {
@@ -44,6 +56,7 @@
   grid-template-columns: minmax(0, 1fr) 120px;
   gap: 6px 12px;
 
+  > .hint,
   > .error {
     grid-column: 1 / -1;
   }
@@ -67,44 +80,18 @@
   color: var(--error-color);
 }
 
-/* Same segmented control as the auth-files status filter. */
-.segmented {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  height: 36px;
-  padding: 2px;
-  border: 1px solid var(--border-color);
-  border-radius: $radius-item;
-  background: var(--bg-tertiary);
-}
-
-.segment {
-  min-width: 0;
-  padding: 0 10px;
+/* Reads as part of the sentence it ends. */
+.inlineLink {
+  padding: 0;
   border: 0;
-  border-radius: $radius-control;
+  border-radius: $radius-s;
   background: none;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 550;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
-  transition:
-    color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out),
-    background-color var(--dur-hover, 200ms) var(--ease-out-strong, ease-out);
-  @include text-ellipsis;
-
-  &[aria-pressed='true'] {
-    background: var(--floating-surface, var(--bg-primary));
-    box-shadow: inset 0 0 0 1px var(--border-primary);
-    font-weight: 650;
-    color: var(--text-primary);
-  }
-
-  &:hover:not(:disabled) {
-    color: var(--text-primary);
-  }
 
   &:disabled {
     cursor: not-allowed;
@@ -113,16 +100,10 @@
 
   &:focus-visible {
     outline: 2px solid var(--primary-color);
-    outline-offset: -1px;
+    outline-offset: 2px;
   }
 }
 
 .clear {
   margin-right: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .segment {
-    transition: none;
-  }
 }

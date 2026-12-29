@@ -2,8 +2,9 @@
  * What a credential's subscription costs, how long it is paid for, and whether it stops before the
  * weekly limit comes back.
  *
- * Two sources: values the operator typed, stored in the auth file as `lgb_subscription`, and what
- * the provider reports (only Codex reports a date). A typed value always wins, field by field.
+ * Sources: values the operator typed, stored in the auth file as `lgb_subscription`; what the
+ * provider reports (only Codex reports a date); and the default price of the credential's plan
+ * (utils/subscriptionPlanPrices). A typed value always wins, field by field.
  *
  * Pure and clock-free: `nowMs` is passed in. "Paid until 2027-01-15" covers all of 15 January, local
  * time, and countdowns are in calendar days, so they never depend on the hour of the day.
@@ -13,9 +14,24 @@ import type { AuthFileItem, CodexQuotaState } from '@/types';
 import { isRecord } from '@/utils/helpers';
 import { parseIsoToMs, resolveResetMs } from '@/utils/quota/resetInstants';
 import { resolveCodexSubscriptionActiveUntil } from '@/utils/quota/resolvers';
+import {
+  resolveCredentialPlan,
+  type DetectedPlan,
+  type PlanPriceCatalog,
+  type PlanPriceEntry,
+} from '@/utils/subscriptionPlanPrices';
+import {
+  SUBSCRIPTION_CURRENCIES,
+  parseBillingPeriod,
+  parseCurrencyCode,
+  parsePrice,
+  parsePriceInput,
+  type SubscriptionBillingPeriod,
+} from '@/utils/subscriptionPrice';
 import { DAY_MS } from '@/utils/time/durations';
 
-export type SubscriptionBillingPeriod = 'monthly' | 'yearly';
+export { SUBSCRIPTION_CURRENCIES, parseBillingPeriod, parseCurrencyCode };
+export type { SubscriptionBillingPeriod };
 
 export type AuthFileSubscriptionMeta = {
   paidUntil?: string | null;
@@ -34,8 +50,13 @@ export interface ResolvedSubscriptionBilling {
   paidUntilDate: string | null;
   paidUntilSource: 'manual' | 'api' | null;
   price: number | null;
+  /** Typed on the credential, or the default price of its plan. */
+  priceSource: 'manual' | 'plan' | null;
   currency: string | null;
   billingPeriod: SubscriptionBillingPeriod;
+  /** The plan's default price, also while a typed price overrides it. */
+  planPrice: PlanPriceEntry | null;
+  detectedPlan: DetectedPlan | null;
   autoRenew: boolean | null;
   /** A date or a price is known, so there is something to show. */
   hasAnyData: boolean;
@@ -75,19 +96,6 @@ const ISO_TIMESTAMP =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/i;
 
 /* ------------------------------------------------------------- stored values */
-
-export const parseBillingPeriod = (value: unknown): SubscriptionBillingPeriod | null =>
-  value === 'monthly' || value === 'yearly' ? value : null;
-
-/** Three-letter ISO 4217 code, upper-cased. */
-export const parseCurrencyCode = (value: unknown): string | null => {
-  if (typeof value !== 'string') return null;
-  const code = value.trim().toUpperCase();
-  return /^[A-Z]{3}$/.test(code) ? code : null;
-};
-
-const parsePrice = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 
 /** Last millisecond of a `YYYY-MM-DD` day in local time; null for days that do not exist. */
 const endOfLocalDay = (value: string): number | null => {
@@ -331,17 +339,29 @@ export function resolveCredentialSubscription({
   meta,
   quota,
   nowMs,
+  planPrices,
+  cachedPlanKey,
 }: {
   file: AuthFileItem;
   providerType: string | null | undefined;
   meta: AuthFileSubscriptionMeta | null | undefined;
   quota: unknown;
   nowMs: number;
+  planPrices?: PlanPriceCatalog;
+  /** The plan last seen on this credential, for when neither the quota nor the file names it. */
+  cachedPlanKey?: string | null;
 }): ResolvedSubscriptionBilling {
   const automatic = resolveAutomatic(file, providerType, quota, nowMs);
   const manualMs = parsePaidUntilMs(meta?.paidUntil);
   const paidUntilMs = manualMs ?? automatic.paidUntilMs;
-  const price = meta?.price ?? null;
+  const detectedPlan = resolveCredentialPlan(file, providerType, quota, cachedPlanKey);
+  const planPrice =
+    (detectedPlan && planPrices?.[detectedPlan.provider]?.plans[detectedPlan.planKey]) ?? null;
+  const manualPrice = meta?.price ?? null;
+  const priceSource = manualPrice !== null ? 'manual' : planPrice ? 'plan' : null;
+  const price = manualPrice ?? planPrice?.price ?? null;
+  // A price, its currency and its cycle belong together, so they come from the same source.
+  const terms = priceSource === 'plan' ? planPrice : meta;
   const autoRenew = meta?.autoRenew ?? automatic.autoRenew;
 
   const weekly = extractWeeklyQuotaWindow(providerType, quota);
@@ -366,8 +386,11 @@ export function resolveCredentialSubscription({
     paidUntilDate: paidUntilMs === null ? null : toLocalDate(paidUntilMs),
     paidUntilSource: manualMs !== null ? 'manual' : paidUntilMs !== null ? 'api' : null,
     price,
-    currency: meta?.currency ?? automatic.currency,
-    billingPeriod: meta?.billingPeriod ?? automatic.billingPeriod ?? 'monthly',
+    priceSource,
+    currency: terms?.currency ?? automatic.currency,
+    billingPeriod: terms?.billingPeriod ?? automatic.billingPeriod ?? 'monthly',
+    planPrice,
+    detectedPlan,
     autoRenew,
     hasAnyData: paidUntilMs !== null || price !== null,
     hasManualData: Boolean(meta) && !isEmptyMeta(meta as AuthFileSubscriptionMeta),
@@ -502,9 +525,11 @@ export interface SubscriptionFormValues {
   billingPeriod: SubscriptionBillingPeriod;
 }
 
-export const SUBSCRIPTION_CURRENCIES = ['PLN', 'EUR', 'USD', 'GBP'] as const;
-
-/** `automatic` is the credential resolved without its typed values. */
+/**
+ * `automatic` is the credential resolved without its typed values. Its plan price is offered as
+ * currency and cycle only: with the price itself filled in, saving a date would pin the price and
+ * the account would no longer follow its plan.
+ */
 export function subscriptionFormValues(
   meta: AuthFileSubscriptionMeta | null,
   automatic: ResolvedSubscriptionBilling
@@ -535,22 +560,25 @@ export function buildSubscriptionMeta(
   providerType: string | null | undefined
 ): SubscriptionFormResult {
   const paidUntil = values.paidUntil.trim();
-  const priceText = values.price.trim();
-  const price = priceText ? Number(priceText) : 0;
+  const price = parsePriceInput(values.price);
   const invalid = {
     paidUntil: paidUntil !== '' && endOfLocalDay(paidUntil) === null,
-    price: !Number.isFinite(price) || price < 0,
+    price: price === null,
   };
-  if (invalid.paidUntil || invalid.price) return { ok: false, invalid };
+  if (invalid.paidUntil || price === null) return { ok: false, invalid };
 
-  const roundedPrice = Math.round(price * 100) / 100;
-  const hasPrice = roundedPrice > 0;
-  // With no date from either side there is nothing for a renewal setting to describe.
-  const describesRenewal = hasPrice || paidUntil !== '' || automatic.paidUntilMs !== null;
+  const hasPrice = price > 0;
+  // With no date from either side there is nothing for a renewal setting to describe. A plan price
+  // counts only for a setting the operator picked, or opening and saving would store the default.
+  const describesRenewal =
+    hasPrice ||
+    paidUntil !== '' ||
+    automatic.paidUntilMs !== null ||
+    (automatic.price !== null && values.autoRenewChosen);
   const decided = values.autoRenewChosen || providerType !== 'codex';
   const meta: AuthFileSubscriptionMeta = {
     paidUntil: paidUntil || null,
-    price: hasPrice ? roundedPrice : null,
+    price: hasPrice ? price : null,
     currency: hasPrice ? parseCurrencyCode(values.currency) : null,
     billingPeriod: hasPrice ? values.billingPeriod : null,
     autoRenew:

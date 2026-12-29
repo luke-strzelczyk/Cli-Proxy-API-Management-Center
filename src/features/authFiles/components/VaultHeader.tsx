@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { IconRefreshCw, IconSidebarQuota, IconUpload } from '@/components/ui/icons';
+import { IconDollarSign, IconRefreshCw, IconSidebarQuota, IconUpload } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
 import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
 import type { SubscriptionSummary } from '@/utils/subscriptionBilling';
@@ -32,6 +32,7 @@ export type VaultHeaderProps = {
   onRefreshQuotas?: () => void;
   refreshingQuotas?: boolean;
   quotaRefreshDisabled?: boolean;
+  onOpenPlanPrices?: () => void;
   /** lgb: subscription cost and next date; `now` decides whether the year is shown. */
   billingSummary?: SubscriptionSummary;
   now?: number;
@@ -61,6 +62,7 @@ export function VaultHeader(props: VaultHeaderProps) {
     onRefreshQuotas,
     refreshingQuotas = false,
     quotaRefreshDisabled = false,
+    onOpenPlanPrices,
     billingSummary,
     now = 0,
   } = props;
@@ -133,6 +135,18 @@ export function VaultHeader(props: VaultHeaderProps) {
           <IconRefreshCw size={14} className={refreshing ? styles.spinning : undefined} />
           {t('common.refresh')}
         </button>
+        {onOpenPlanPrices && (
+          <button
+            type="button"
+            className={styles.ghostAction}
+            onClick={onOpenPlanPrices}
+            disabled={disableControls}
+            aria-haspopup="dialog"
+          >
+            <IconDollarSign size={14} />
+            {t('subscription_billing.plan_prices')}
+          </button>
+        )}
         {onRefreshQuotas && (
           <button
             type="button"

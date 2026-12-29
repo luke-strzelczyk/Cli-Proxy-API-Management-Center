@@ -17,11 +17,13 @@ import {
   SUBSCRIPTION_CURRENCIES,
   buildSubscriptionMeta,
   formatPaidUntilDate,
+  formatSubscriptionPrice,
   subscriptionFormValues,
   type AuthFileSubscriptionMeta,
   type SubscriptionFormValues,
 } from '@/utils/subscriptionBilling';
 import type { SubscriptionEditTarget } from './useSubscriptionBilling';
+import { Segmented } from './Segmented';
 import styles from './SubscriptionBillingModal.module.scss';
 
 export interface SubscriptionBillingModalProps {
@@ -30,39 +32,8 @@ export interface SubscriptionBillingModalProps {
   resolvedTheme: ResolvedTheme;
   now: number;
   onClose: () => void;
-}
-
-interface SegmentedProps<T extends string | boolean> {
-  labelledBy: string;
-  value: T;
-  options: { value: T; label: string }[];
-  disabled: boolean;
-  onChange: (value: T) => void;
-}
-
-function Segmented<T extends string | boolean>({
-  labelledBy,
-  value,
-  options,
-  disabled,
-  onChange,
-}: SegmentedProps<T>) {
-  return (
-    <div className={styles.segmented} role="group" aria-labelledby={labelledBy}>
-      {options.map((option) => (
-        <button
-          key={String(option.value)}
-          type="button"
-          className={styles.segment}
-          aria-pressed={option.value === value}
-          disabled={disabled}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
+  /** Called after `onClose`, so the two dialogs are never open together. */
+  onOpenPlanPrices?: () => void;
 }
 
 const NO_ERRORS = { paidUntil: false, price: false };
@@ -73,6 +44,7 @@ export function SubscriptionBillingModal({
   resolvedTheme,
   now,
   onClose,
+  onOpenPlanPrices,
 }: SubscriptionBillingModalProps) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -146,6 +118,28 @@ export function SubscriptionBillingModal({
     else void store(result.meta, 'save');
   };
 
+  const plan = automatic.detectedPlan && t(automatic.detectedPlan.labelKey);
+  const { planPrice } = automatic;
+  const [priceHint, planPricesLink] = planPrice
+    ? [
+        t('subscription_billing.plan_default_hint', {
+          plan,
+          price: formatSubscriptionPrice(
+            planPrice.price,
+            planPrice.currency,
+            planPrice.billingPeriod,
+            i18n.resolvedLanguage
+          ),
+        }),
+        t('subscription_billing.plan_prices_edit'),
+      ]
+    : plan
+      ? [
+          t('subscription_billing.plan_default_missing', { plan }),
+          t('subscription_billing.plan_prices_set'),
+        ]
+      : [t('subscription_billing.plan_default_unknown'), t('subscription_billing.plan_prices')];
+
   const currencies: string[] = [...SUBSCRIPTION_CURRENCIES];
   if (!currencies.includes(values.currency)) currencies.push(values.currency);
 
@@ -187,7 +181,8 @@ export function SubscriptionBillingModal({
             resolvedTheme={resolvedTheme}
             size={18}
           />
-          <span>{shown.displayName}</span>
+          <span className={styles.accountName}>{shown.displayName}</span>
+          {plan && <span className={styles.plan}>{plan}</span>}
         </p>
 
         <div className={styles.field}>
@@ -254,7 +249,11 @@ export function SubscriptionBillingModal({
               onChange={(event) => update({ price: event.target.value })}
               disabled={busy}
               aria-invalid={errors.price}
-              aria-describedby={errors.price ? `${id}-price-error` : undefined}
+              aria-describedby={
+                [errors.price && `${id}-price-error`, onOpenPlanPrices && `${id}-price-hint`]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
             />
           </div>
           <div className={styles.field}>
@@ -272,6 +271,22 @@ export function SubscriptionBillingModal({
           {errors.price && (
             <p id={`${id}-price-error`} className={styles.error} role="alert">
               {t('subscription_billing.error_price')}
+            </p>
+          )}
+          {onOpenPlanPrices && (
+            <p id={`${id}-price-hint`} className={styles.hint}>
+              {priceHint}{' '}
+              <button
+                type="button"
+                className={styles.inlineLink}
+                onClick={() => {
+                  onClose();
+                  onOpenPlanPrices();
+                }}
+                disabled={busy}
+              >
+                {planPricesLink}
+              </button>
             </p>
           )}
         </div>

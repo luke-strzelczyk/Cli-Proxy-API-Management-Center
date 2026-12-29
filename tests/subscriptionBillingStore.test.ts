@@ -2,6 +2,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, mock, spyOn, test } 
 import { authFilesApi } from '@/services/api/authFiles';
 import { apiClient } from '@/services/api/client';
 import {
+  DETECTED_PLAN_STORAGE_KEY,
+  PLAN_PRICES_STORAGE_KEY,
   SUBSCRIPTION_META_STORAGE_KEY,
   useSubscriptionBillingStore,
 } from '@/stores/useSubscriptionBillingStore';
@@ -150,5 +152,198 @@ describe('subscription billing store', () => {
     await hydrating;
     expect(store().entries).toEqual({});
     expect(storage.size).toBe(0);
+  });
+});
+
+describe('plan prices in the billing store', () => {
+  const entry = (value: number) => ({
+    price: value,
+    currency: 'PLN',
+    billingPeriod: 'monthly' as const,
+  });
+  const stored = (updatedAt: number, value: number) => ({
+    updated_at: updatedAt,
+    plans: { pro: { price: value, currency: 'PLN', billing_period: 'monthly' } },
+  });
+  const codexText = (updatedAt: number, value: number) =>
+    JSON.stringify({
+      access_token: 'secret-access',
+      lgb_subscription: { price: 5 },
+      lgb_plan_prices: stored(updatedAt, value),
+    });
+  const codex = (name: string, modified = 100) => ({ name, type: 'codex', modified });
+  const proPrice = () => store().planPrices.codex?.plans.pro?.price;
+  const FAR_FUTURE = 9_000_000_000_000;
+
+  test('one download brings the details and the newest plan prices of all files', async () => {
+    const texts: Record<string, string> = {
+      'a.json': codexText(2, 800),
+      'b.json': codexText(1, 700),
+    };
+    const download = spyOn(authFilesApi, 'downloadText').mockImplementation((name) =>
+      Promise.resolve(texts[name])
+    );
+    const files = [codex('a.json'), codex('b.json')];
+    await store().hydrateForFiles(files);
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(price('b.json')).toBe(5);
+    expect(proPrice()).toBe(800);
+    expect(JSON.parse(storage.get(PLAN_PRICES_STORAGE_KEY)!)).toEqual({ codex: stored(2, 800) });
+
+    // A reload reads the browser copy, even if only the per-file cache is left.
+    store().clear();
+    expect(store().planPrices).toEqual({});
+    storage.delete(PLAN_PRICES_STORAGE_KEY);
+    await store().hydrateForFiles(files);
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(proPrice()).toBe(800);
+
+    // Another device changed the price of one file.
+    texts['b.json'] = codexText(3, 900);
+    await store().hydrateForFiles([codex('a.json'), codex('b.json', 200)]);
+    expect(download).toHaveBeenCalledTimes(3);
+    expect(proPrice()).toBe(900);
+  });
+
+  test('reads prices already in the list without a download', async () => {
+    const download = spyOn(authFilesApi, 'downloadText');
+    await store().hydrateForFiles([{ ...codex('a.json'), lgb_plan_prices: stored(1, 800) }]);
+    expect(download).not.toHaveBeenCalled();
+    expect(proPrice()).toBe(800);
+  });
+
+  test('saves only the changed provider, to each of its files, once', async () => {
+    const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    const files = [
+      codex('a.json'),
+      codex('b.json'),
+      codex('b.json'),
+      { ...codex('runtime'), runtimeOnly: true },
+      { name: NAME, type: 'claude', modified: 100 },
+    ];
+    const before = Date.now();
+    const next = { codex: { updatedAt: 0, plans: { pro: entry(800) } } };
+    await store().savePlanPrices({ ...next, claude: { updatedAt: 0, plans: {} } }, files);
+    expect(patch.mock.calls.map(([name]) => name)).toEqual(['a.json', 'b.json']);
+    const { updatedAt } = store().planPrices.codex!;
+    expect(updatedAt).toBeGreaterThanOrEqual(before);
+    expect(patch).toHaveBeenLastCalledWith('b.json', { lgb_plan_prices: stored(updatedAt, 800) });
+    expect(events).toEqual(['auth-files-changed']);
+
+    await store().savePlanPrices(next, files);
+    expect(patch).toHaveBeenCalledTimes(2);
+  });
+
+  test('clearing every price writes null', async () => {
+    spyOn(authFilesApi, 'downloadText').mockResolvedValue(codexText(1, 800));
+    const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    await store().hydrateForFiles([codex('a.json')]);
+    await store().savePlanPrices({ codex: { updatedAt: 1, plans: {} } }, [codex('a.json')]);
+    expect(patch).toHaveBeenCalledWith('a.json', { lgb_plan_prices: null });
+    expect(proPrice()).toBeUndefined();
+    expect(price('a.json')).toBe(5);
+
+    store().clear();
+    await store().hydrateForFiles([codex('a.json')]);
+    expect(proPrice()).toBeUndefined();
+  });
+
+  test('a provider without credentials keeps its prices in the browser', async () => {
+    const patch = spyOn(authFilesApi, 'patchFields');
+    await store().savePlanPrices({ codex: { updatedAt: 0, plans: { pro: entry(800) } } }, []);
+    expect(patch).not.toHaveBeenCalled();
+    expect(events).toEqual([]);
+    store().clear();
+    await store().hydrateForFiles([]);
+    expect(proPrice()).toBe(800);
+
+    store().clear({ forget: true });
+    await store().hydrateForFiles([]);
+    expect(store().planPrices).toEqual({});
+    expect(storage.has(PLAN_PRICES_STORAGE_KEY)).toBe(false);
+  });
+
+  test('a download that started before a save brings its details but not its old price', async () => {
+    let finish = (_: string) => {};
+    spyOn(authFilesApi, 'downloadText').mockReturnValue(new Promise((done) => (finish = done)));
+    spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    const hydrating = store().hydrateForFiles([codex('a.json')]);
+    const next = { codex: { updatedAt: 0, plans: { pro: entry(800) } } };
+    await store().savePlanPrices(next, [codex('a.json')]);
+    finish(codexText(1, 700));
+    await hydrating;
+    expect(proPrice()).toBe(800);
+    expect(price('a.json')).toBe(5);
+  });
+
+  test('an edit wins over a copy stamped by a clock that runs ahead', async () => {
+    spyOn(authFilesApi, 'downloadText').mockResolvedValue(codexText(FAR_FUTURE, 700));
+    spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    await store().hydrateForFiles([codex('a.json')]);
+    const next = { codex: { updatedAt: FAR_FUTURE, plans: { pro: entry(800) } } };
+    await store().savePlanPrices(next, [codex('a.json')]);
+    expect(store().planPrices.codex?.updatedAt).toBe(FAR_FUTURE + 1);
+  });
+
+  test('a failed save changes nothing; one written copy is enough for a new price', async () => {
+    const patch = spyOn(authFilesApi, 'patchFields').mockRejectedValue(new Error('nope'));
+    const files = [codex('a.json'), codex('b.json')];
+    const next = { codex: { updatedAt: 0, plans: { pro: entry(800) } } };
+    await expect(store().savePlanPrices(next, files)).rejects.toThrow('nope');
+    expect(store().planPrices).toEqual({});
+    expect(events).toEqual([]);
+
+    patch.mockRejectedValueOnce(new Error('nope')).mockResolvedValue(undefined);
+    await store().savePlanPrices(next, files);
+    expect(proPrice()).toBe(800);
+  });
+
+  test('a price left behind by a partly failed clear is reported and cleared on retry', async () => {
+    const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    const files = [codex('a.json'), codex('b.json')];
+    const cleared = { codex: { updatedAt: 0, plans: {} } };
+    await store().savePlanPrices({ codex: { updatedAt: 0, plans: { pro: entry(1) } } }, files);
+    patch.mockRejectedValueOnce(new Error('nope'));
+    await expect(store().savePlanPrices(cleared, files)).rejects.toThrow('nope');
+    await store().savePlanPrices(cleared, files);
+    expect(patch).toHaveBeenCalledTimes(6);
+    await store().savePlanPrices(cleared, files);
+    expect(patch).toHaveBeenCalledTimes(6);
+  });
+
+  test('stops writing when the connection changes', async () => {
+    let revision = 1;
+    spyOn(apiClient, 'getConnectionRevision').mockImplementation(() => revision);
+    store().clear();
+    const patch = spyOn(authFilesApi, 'patchFields').mockImplementation(async () => {
+      revision = 2;
+    });
+    const next = { codex: { updatedAt: 0, plans: { pro: entry(800) } } };
+    await store().savePlanPrices(next, [codex('a.json'), codex('b.json')]);
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(store().planPrices).toEqual({});
+    expect(storage.size).toBe(0);
+  });
+
+  test('remembers the last plan under a hash and forgets it with its file', async () => {
+    spyOn(authFilesApi, 'downloadText').mockResolvedValue('{}');
+    const file = { name: NAME, type: 'antigravity', modified: 100 };
+    store().rememberDetectedPlan(NAME, 'ultra');
+    const saved = storage.get(DETECTED_PLAN_STORAGE_KEY)!;
+    expect(saved).toContain('ultra');
+    expect(saved).not.toMatch(/example|kowalski|claude/);
+
+    store().clear();
+    expect(store().lastSeenPlanByName).toEqual({});
+    await store().hydrateForFiles([file]);
+    expect(store().lastSeenPlanByName).toEqual({ [NAME]: 'ultra' });
+
+    await store().hydrateForFiles([{ ...file, name: 'other.json' }]);
+    expect(storage.get(DETECTED_PLAN_STORAGE_KEY)).toBe('{}');
+
+    store().rememberDetectedPlan(NAME, 'pro');
+    store().rememberDetectedPlan(NAME, null);
+    expect(store().lastSeenPlanByName).toEqual({});
+    expect(storage.get(DETECTED_PLAN_STORAGE_KEY)).toBe('{}');
   });
 });

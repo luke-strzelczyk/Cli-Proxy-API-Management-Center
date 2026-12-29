@@ -62,6 +62,13 @@ export function SubscriptionBadge({
     locale
   );
 
+  const title =
+    resolved.priceSource === 'plan' && resolved.detectedPlan
+      ? `${t('subscription_billing.edit')} · ${t('subscription_billing.plan_price_used', {
+          plan: t(resolved.detectedPlan.labelKey),
+        })}`
+      : t('subscription_billing.edit');
+
   const alert = (() => {
     if (severity === 'cutoff-ending') {
       if (compact) return t('subscription_billing.compact_ending');
@@ -129,7 +136,7 @@ export function SubscriptionBadge({
       onClick={onEdit}
       disabled={disabled}
       aria-haspopup="dialog"
-      title={t('subscription_billing.edit')}
+      title={title}
     >
       {content}
     </button>

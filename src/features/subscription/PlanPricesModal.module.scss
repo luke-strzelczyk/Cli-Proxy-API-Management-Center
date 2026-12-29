@@ -1,0 +1,112 @@
+@use '../../styles/mixins' as *;
+
+/* The dialog frame, its radius and its footer come from the shared Modal. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.intro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.provider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.plans {
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: $radius-item;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px 80px 168px;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 0;
+
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+
+.inUse {
+  padding: 0 5px;
+  border: 1px solid var(--border-color);
+  border-radius: $radius-s;
+  background: var(--bg-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Level with the Select beside it. Phones keep 16px text, or iOS zooms into the field. */
+.row .price {
+  height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  /* The stepper would cover the last digits of a price in a field this narrow. */
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+
+  @media (min-width: #{$breakpoint-mobile + 1}) {
+    font-size: 13px;
+  }
+}
+
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--error-color);
+}
+
+/* Too narrow for one line: plan and price first, currency and cycle below. */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    padding: 10px 0;
+  }
+}

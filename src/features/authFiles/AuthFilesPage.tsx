@@ -77,6 +77,7 @@ import {
 import { useQuotaBatchLoader } from '@/features/quota/hooks/useQuotaBatchLoader';
 import { classifyQuotaFiles } from '@/features/quota/logic';
 import { QUOTA_ADAPTERS } from '@/features/quota/providers';
+import { PlanPricesModal } from '@/features/subscription/PlanPricesModal';
 import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
 import { useSubscriptionBilling } from '@/features/subscription/useSubscriptionBilling';
 import type { QuotaStore } from '@/features/quota/providers/types';
@@ -709,6 +710,7 @@ export function AuthFilesPage() {
         refreshingQuotas={refreshingQuotas}
         quotaRefreshDisabled={quotaTargets.length === 0}
         billingSummary={billingSummary}
+        onOpenPlanPrices={billing.openPlanPrices}
         now={billing.now}
       />
       <AuthFileRefreshResults results={refreshResults} onClose={closeRefreshResults} />
@@ -901,6 +903,15 @@ export function AuthFilesPage() {
         resolvedTheme={resolvedTheme}
         now={billing.now}
         onClose={billing.closeEditor}
+        onOpenPlanPrices={billing.openPlanPrices}
+      />
+      <PlanPricesModal
+        open={billing.planPricesOpen}
+        files={files}
+        planPrices={billing.planPrices}
+        activePlans={billing.activePlans}
+        resolvedTheme={resolvedTheme}
+        onClose={billing.closePlanPrices}
       />
 
       <BatchActionBar

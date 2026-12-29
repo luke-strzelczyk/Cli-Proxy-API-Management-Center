@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IconRefreshCw } from '@/components/ui/icons';
+import { IconDollarSign, IconRefreshCw } from '@/components/ui/icons';
 import { useCountUp } from '@/hooks/motion';
 import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
 import type { SubscriptionSummary } from '@/utils/subscriptionBilling';
@@ -18,6 +18,7 @@ export type QuotaHeaderProps = {
   refreshing: boolean;
   disableControls: boolean;
   onRefreshAll: () => void;
+  onOpenPlanPrices?: () => void;
   /** Subscription cost and next date; `now` decides whether the year is shown. */
   billingSummary?: SubscriptionSummary;
   now?: number;
@@ -38,6 +39,7 @@ export function QuotaHeader(props: QuotaHeaderProps) {
     refreshing,
     disableControls,
     onRefreshAll,
+    onOpenPlanPrices,
     billingSummary,
     now = 0,
   } = props;
@@ -77,6 +79,18 @@ export function QuotaHeader(props: QuotaHeaderProps) {
         </p>
       </div>
       <div className={styles.actions} data-reveal>
+        {onOpenPlanPrices && (
+          <button
+            type="button"
+            className={styles.secondaryAction}
+            onClick={onOpenPlanPrices}
+            disabled={disableControls}
+            aria-haspopup="dialog"
+          >
+            <IconDollarSign size={14} />
+            {t('subscription_billing.plan_prices')}
+          </button>
+        )}
         <button
           type="button"
           className={styles.primaryAction}

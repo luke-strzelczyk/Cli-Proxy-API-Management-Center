@@ -38,6 +38,7 @@ import { maskEmails } from '@/utils/lgbMask';
 import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { isRuntimeOnlyAuthFile } from '@/features/authFiles/constants';
+import { PlanPricesModal } from '@/features/subscription/PlanPricesModal';
 import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
 import { useSubscriptionBilling } from '@/features/subscription/useSubscriptionBilling';
 import { QuotaHeader } from './components/QuotaHeader';
@@ -459,6 +460,7 @@ export function QuotaPage() {
         refreshing={loading || batchLoading}
         disableControls={disableControls}
         onRefreshAll={handleRefreshAll}
+        onOpenPlanPrices={billing.openPlanPrices}
         billingSummary={billingSummary}
         now={billing.now}
       />
@@ -619,6 +621,15 @@ export function QuotaPage() {
         resolvedTheme={resolvedTheme}
         now={billing.now}
         onClose={billing.closeEditor}
+        onOpenPlanPrices={billing.openPlanPrices}
+      />
+      <PlanPricesModal
+        open={billing.planPricesOpen}
+        files={files}
+        planPrices={billing.planPrices}
+        activePlans={billing.activePlans}
+        resolvedTheme={resolvedTheme}
+        onClose={billing.closePlanPrices}
       />
     </div>
   );

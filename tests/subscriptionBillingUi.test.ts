@@ -5,6 +5,9 @@ import i18n from '@/i18n';
 import { QuotaTimeline } from '@/features/quota/components/QuotaTimeline';
 import { CodexQuotaBody } from '@/features/quota/providers/codex/CodexQuotaBody';
 import { QUOTA_CLASS_KEYS, bindQuotaClasses } from '@/features/quota/types';
+import { VaultHeader } from '@/features/authFiles/components/VaultHeader';
+import { QuotaHeader } from '@/features/quota/components/QuotaHeader';
+import { PlanPricesModal } from '@/features/subscription/PlanPricesModal';
 import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
 import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
 import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
@@ -14,6 +17,7 @@ import {
   summarizeSubscriptions,
   type AuthFileSubscriptionMeta,
 } from '@/utils/subscriptionBilling';
+import type { PlanPriceCatalog } from '@/utils/subscriptionPlanPrices';
 import { DAY_MS } from '@/utils/time/durations';
 
 const now = new Date(2026, 11, 29, 12).getTime();
@@ -191,5 +195,129 @@ describe('timeline marker', () => {
   test('adds nothing, legend included, without a date', () => {
     expect(render(null)).not.toMatch(/subscription (ends|renews)|role="img"/i);
     expect(render({ paidUntil: '2027-01-05', autoRenew: true })).toContain('subscription renews');
+  });
+});
+
+describe('plan prices', () => {
+  const planPrices: PlanPriceCatalog = {
+    codex: {
+      updatedAt: 1,
+      plans: { prolite: { price: 400, currency: 'PLN', billingPeriod: 'monthly' } },
+    },
+  };
+  const onPlan = (plan: string | null, meta: AuthFileSubscriptionMeta | null = null) =>
+    resolveCredentialSubscription({
+      file: { name: 'a.json', type: 'codex', ...(plan ? { plan_type: plan } : {}) },
+      providerType: 'codex',
+      meta,
+      quota: undefined,
+      nowMs: now,
+      planPrices,
+    });
+
+  test('the dialog lists every paid plan with its price and marks the ones in use', () => {
+    const markup = renderToStaticMarkup(
+      createElement(PlanPricesModal, {
+        open: true,
+        files: [],
+        planPrices,
+        activePlans: new Set(['codex:prolite', 'antigravity:ultra']),
+        resolvedTheme: 'light',
+        onClose: () => {},
+      })
+    );
+    for (const part of ['Codex', 'Claude', 'Antigravity', 'Pro 100', 'Pro 200', 'Pro 500']) {
+      expect(markup).toContain(part);
+    }
+    for (const part of ['Business Premium', 'Max 5x', 'Max 20x', 'Ultra Lite']) {
+      expect(markup).toContain(part);
+    }
+    expect(markup.match(/type="number"/g)).toHaveLength(13);
+    expect(markup.match(/value="400"/g)).toHaveLength(1);
+    expect(markup.match(/>In use</g)).toHaveLength(2);
+    expect(markup).toContain('aria-label="Price: Codex Pro 100"');
+    expect(markup).not.toContain('Free');
+  });
+
+  const accountDialog = (plan: string | null, meta: AuthFileSubscriptionMeta | null = null) =>
+    renderToStaticMarkup(
+      createElement(SubscriptionBillingModal, {
+        target: {
+          file: { name: 'a.json', type: 'codex' },
+          providerType: 'codex',
+          displayName: 'j•••@e•••.com',
+          meta,
+          automatic: onPlan(plan),
+        },
+        resolvedTheme: 'light',
+        now,
+        onClose: () => {},
+        onOpenPlanPrices: () => {},
+      })
+    );
+
+  test('the account dialog names the plan default and leaves the price blank', () => {
+    const markup = accountDialog('prolite');
+    expect(markup).toContain('Plan default (Pro 100): 400 PLN/mo. Leave blank to follow it');
+    expect(markup).toContain('Edit plan prices');
+    expect(markup).not.toContain('value="400"');
+    const overridden = accountDialog('prolite', { price: 99, currency: 'PLN' });
+    expect(overridden).toContain('value="99"');
+    expect(overridden).toContain('Plan default (Pro 100): 400 PLN/mo');
+  });
+
+  test('the account dialog offers to set a missing default', () => {
+    expect(accountDialog('pro')).toContain('No default price for Pro 200 yet.');
+    expect(accountDialog('pro')).toContain('Set plan prices');
+    expect(accountDialog(null)).toContain('Set reusable defaults in');
+  });
+
+  test('the badge tooltip says when the price comes from the plan', () => {
+    const render = (meta: AuthFileSubscriptionMeta | null) =>
+      renderToStaticMarkup(
+        createElement(SubscriptionBadge, {
+          resolved: onPlan('prolite', meta),
+          variant: 'compact',
+          onEdit: () => {},
+          now,
+        })
+      );
+    expect(render(null)).toContain('400 PLN/mo');
+    expect(render(null)).toContain('title="Edit subscription billing · Using Pro 100 plan price"');
+    expect(render({ price: 99 })).toContain('title="Edit subscription billing"');
+  });
+
+  test('both page headers offer the dialog when they can open it', () => {
+    const quotaHeader = (onOpenPlanPrices?: () => void) =>
+      renderToStaticMarkup(
+        createElement(QuotaHeader, {
+          totalCount: 1,
+          loadedCount: 0,
+          attentionCount: 0,
+          refreshing: false,
+          disableControls: false,
+          onRefreshAll: () => {},
+          onOpenPlanPrices,
+        })
+      );
+    const vaultHeader = (onOpenPlanPrices?: () => void) =>
+      renderToStaticMarkup(
+        createElement(VaultHeader, {
+          totalCount: 1,
+          activeCount: 1,
+          problemCount: 0,
+          loading: false,
+          refreshing: false,
+          uploading: false,
+          disableControls: false,
+          onUpload: () => {},
+          onRefresh: () => {},
+          onOpenPlanPrices,
+        })
+      );
+    for (const header of [quotaHeader, vaultHeader]) {
+      expect(header(() => {})).toContain('Plan prices');
+      expect(header()).not.toContain('Plan prices');
+    }
   });
 });

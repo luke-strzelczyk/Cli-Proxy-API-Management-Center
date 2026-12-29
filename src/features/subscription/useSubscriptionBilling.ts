@@ -1,18 +1,29 @@
 /**
  * Subscription details for a page that lists credentials: loads the typed values, resolves each
- * credential against its quota, and holds which one is open in the editor.
+ * credential against its quota and its plan's price, and holds which dialog is open.
  */
 
-import { useCallback, useEffect, useState } from 'react';
-import { normalizeProviderKey } from '@/features/authFiles/constants';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { isRuntimeOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
 import { useNow } from '@/hooks/useNow';
-import { useSubscriptionBillingStore } from '@/stores';
+import { useQuotaStore, useSubscriptionBillingStore } from '@/stores';
 import type { AuthFileItem } from '@/types';
+import { getQuotaCacheKey } from '@/utils/quota/identity';
 import {
   resolveCredentialSubscription,
   type AuthFileSubscriptionMeta,
   type ResolvedSubscriptionBilling,
 } from '@/utils/subscriptionBilling';
+import {
+  planId,
+  planPriceProviderOf,
+  readLivePlanKey,
+  resolveCredentialPlan,
+} from '@/utils/subscriptionPlanPrices';
+
+/** The account dialog fades out (160ms) and returns focus before the next dialog takes it. */
+const DIALOG_HANDOVER_MS = 200;
 
 /** Everything the editor needs, captured when it opens so a background refresh cannot move it. */
 export interface SubscriptionEditTarget {
@@ -21,30 +32,78 @@ export interface SubscriptionEditTarget {
   /** Already masked. */
   displayName: string;
   meta: AuthFileSubscriptionMeta | null;
-  /** What the provider reports on its own, without the typed values. */
+  /** The credential without its typed values: what the provider reports and its plan's price. */
   automatic: ResolvedSubscriptionBilling;
 }
 
 export function useSubscriptionBilling(files: AuthFileItem[]) {
   const now = useNow();
   const entries = useSubscriptionBillingStore((state) => state.entries);
+  const planPrices = useSubscriptionBillingStore((state) => state.planPrices);
+  const lastSeenPlanByName = useSubscriptionBillingStore((state) => state.lastSeenPlanByName);
   const hydrateForFiles = useSubscriptionBillingStore((state) => state.hydrateForFiles);
+  const rememberDetectedPlan = useSubscriptionBillingStore((state) => state.rememberDetectedPlan);
+  const quotas = useQuotaStore(
+    useShallow((state) => ({
+      codex: state.codexQuota,
+      claude: state.claudeQuota,
+      antigravity: state.antigravityQuota,
+    }))
+  );
   const [editing, setEditing] = useState<SubscriptionEditTarget | null>(null);
+  const [planPricesOpen, setPlanPricesOpen] = useState(false);
+  const handover = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(handover.current), []);
 
   useEffect(() => {
     void hydrateForFiles(files);
   }, [files, hydrateForFiles]);
 
-  const resolve = useCallback(
-    (file: AuthFileItem, providerType: string | null, quota: unknown) =>
+  // After the effect above, which brings back the plans seen in earlier sessions.
+  useEffect(() => {
+    files.forEach((file) => {
+      const provider = planPriceProviderOf(file);
+      if (!provider || isRuntimeOnlyAuthFile(file)) return;
+      const live = readLivePlanKey(provider, quotas[provider][getQuotaCacheKey(file)]);
+      if (live !== undefined) rememberDetectedPlan(file.name, live);
+    });
+  }, [files, quotas, rememberDetectedPlan]);
+
+  const activePlans = useMemo(() => {
+    const active = new Set<string>();
+    files.forEach((file) => {
+      const provider = planPriceProviderOf(file);
+      if (!provider || isRuntimeOnlyAuthFile(file)) return;
+      const quota = quotas[provider][getQuotaCacheKey(file)];
+      const plan = resolveCredentialPlan(file, provider, quota, lastSeenPlanByName[file.name]);
+      if (plan) active.add(planId(plan.provider, plan.planKey));
+    });
+    return active;
+  }, [files, lastSeenPlanByName, quotas]);
+
+  const resolveWith = useCallback(
+    (
+      file: AuthFileItem,
+      providerType: string | null,
+      quota: unknown,
+      meta: AuthFileSubscriptionMeta | null | undefined
+    ) =>
       resolveCredentialSubscription({
         file,
         providerType,
-        meta: entries[file.name]?.meta,
+        meta,
         quota,
         nowMs: now,
+        planPrices,
+        cachedPlanKey: lastSeenPlanByName[file.name],
       }),
-    [entries, now]
+    [lastSeenPlanByName, now, planPrices]
+  );
+
+  const resolve = useCallback(
+    (file: AuthFileItem, providerType: string | null, quota: unknown) =>
+      resolveWith(file, providerType, quota, entries[file.name]?.meta),
+    [entries, resolveWith]
   );
 
   const edit = useCallback(
@@ -58,18 +117,34 @@ export function useSubscriptionBilling(files: AuthFileItem[]) {
             : normalizeProviderKey(String(file.type ?? file.provider ?? 'unknown')),
         displayName,
         meta: entries[file.name]?.meta ?? null,
-        automatic: resolveCredentialSubscription({
-          file,
-          providerType,
-          meta: null,
-          quota,
-          nowMs: now,
-        }),
+        automatic: resolveWith(file, providerType, quota, null),
       }),
-    [entries, now]
+    [entries, resolveWith]
   );
 
   const closeEditor = useCallback(() => setEditing(null), []);
 
-  return { now, resolve, editing, edit, closeEditor };
+  const openPlanPrices = useCallback(() => {
+    if (!editing) {
+      setPlanPricesOpen(true);
+      return;
+    }
+    setEditing(null);
+    window.clearTimeout(handover.current);
+    handover.current = window.setTimeout(() => setPlanPricesOpen(true), DIALOG_HANDOVER_MS);
+  }, [editing]);
+  const closePlanPrices = useCallback(() => setPlanPricesOpen(false), []);
+
+  return {
+    now,
+    resolve,
+    editing,
+    edit,
+    closeEditor,
+    planPrices,
+    activePlans,
+    planPricesOpen,
+    openPlanPrices,
+    closePlanPrices,
+  };
 }

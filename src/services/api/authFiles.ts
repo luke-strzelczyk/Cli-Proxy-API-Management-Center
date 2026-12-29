@@ -51,6 +51,8 @@ export type AuthFileFieldsPatch = {
   expired?: string;
   /** lgb: what the operator typed about the subscription (utils/subscriptionBilling); null clears. */
   lgb_subscription?: Record<string, unknown> | null;
+  /** lgb: default prices of the provider's plans (utils/subscriptionPlanPrices); null clears. */
+  lgb_plan_prices?: Record<string, unknown> | null;
 };
 type AuthFileBatchFailure = { name: string; error: string };
 type AuthFileBatchUploadResponse = {

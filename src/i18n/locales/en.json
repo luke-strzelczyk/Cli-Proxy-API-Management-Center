@@ -1742,7 +1742,18 @@
     "timeline_paid_until": "Subscription paid until",
     "timeline_cuts": "Falls before the current window resets",
     "legend_ends": "subscription ends",
-    "legend_renews": "subscription renews"
+    "legend_renews": "subscription renews",
+    "plan_prices": "Plan prices",
+    "plan_prices_intro": "Set a price once per plan. Accounts on that plan use it, also after they switch plans, unless an account has its own price.",
+    "plan_prices_edit": "Edit plan prices",
+    "plan_prices_set": "Set plan prices",
+    "plan_prices_saved": "Plan prices saved",
+    "plan_prices_save_failed": "Could not save plan prices: {{message}}",
+    "plan_in_use": "In use",
+    "plan_price_used": "Using {{plan}} plan price",
+    "plan_default_hint": "Plan default ({{plan}}): {{price}}. Leave blank to follow it, or enter an override.",
+    "plan_default_missing": "No default price for {{plan}} yet.",
+    "plan_default_unknown": "Set reusable defaults in"
   },
   "routing": {
     "title": "Routing",
