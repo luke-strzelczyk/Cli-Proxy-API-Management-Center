@@ -234,12 +234,16 @@ describe('plan prices in the billing store', () => {
     expect(patch).toHaveBeenCalledTimes(2);
   });
 
-  test('clearing every price writes null', async () => {
+  test('clearing every price writes a dated tombstone', async () => {
     spyOn(authFilesApi, 'downloadText').mockResolvedValue(codexText(1, 800));
     const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
     await store().hydrateForFiles([codex('a.json')]);
     await store().savePlanPrices({ codex: { updatedAt: 1, plans: {} } }, [codex('a.json')]);
-    expect(patch).toHaveBeenCalledWith('a.json', { lgb_plan_prices: null });
+    const { updatedAt } = store().planPrices.codex!;
+    expect(updatedAt).toBeGreaterThan(1);
+    expect(patch).toHaveBeenCalledWith('a.json', {
+      lgb_plan_prices: { updated_at: updatedAt, plans: {} },
+    });
     expect(proPrice()).toBeUndefined();
     expect(price('a.json')).toBe(5);
 
@@ -298,17 +302,41 @@ describe('plan prices in the billing store', () => {
     expect(proPrice()).toBe(800);
   });
 
-  test('a price left behind by a partly failed clear is reported and cleared on retry', async () => {
+  test('a clear outranks the old price in a file that could not be written', async () => {
     const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
     const files = [codex('a.json'), codex('b.json')];
     const cleared = { codex: { updatedAt: 0, plans: {} } };
     await store().savePlanPrices({ codex: { updatedAt: 0, plans: { pro: entry(1) } } }, files);
+    const old = store().planPrices.codex!.updatedAt;
     patch.mockRejectedValueOnce(new Error('nope'));
+    await store().savePlanPrices(cleared, files);
+    expect(patch).toHaveBeenCalledTimes(4);
+    const tombstone = patch.mock.lastCall![1].lgb_plan_prices;
+
+    // Another browser finds the tombstone in one file and the old price in the other.
+    store().clear({ forget: true });
+    const texts: Record<string, string> = {
+      'a.json': codexText(old, 1),
+      'b.json': JSON.stringify({ lgb_plan_prices: tombstone }),
+    };
+    spyOn(authFilesApi, 'downloadText').mockImplementation(async (name) => texts[name]);
+    await store().hydrateForFiles(files);
+    expect(store().planPrices.codex?.plans).toEqual({});
+
+    // Also after a reload, from the browser copy alone.
+    store().clear();
+    await store().hydrateForFiles([]);
+    expect(store().planPrices.codex?.plans).toEqual({});
+  });
+
+  test('a clear that reaches no file keeps the prices and is reported', async () => {
+    const patch = spyOn(authFilesApi, 'patchFields').mockResolvedValue(undefined);
+    const files = [codex('a.json'), codex('b.json')];
+    await store().savePlanPrices({ codex: { updatedAt: 0, plans: { pro: entry(1) } } }, files);
+    patch.mockRejectedValue(new Error('nope'));
+    const cleared = { codex: { updatedAt: 0, plans: {} } };
     await expect(store().savePlanPrices(cleared, files)).rejects.toThrow('nope');
-    await store().savePlanPrices(cleared, files);
-    expect(patch).toHaveBeenCalledTimes(6);
-    await store().savePlanPrices(cleared, files);
-    expect(patch).toHaveBeenCalledTimes(6);
+    expect(proPrice()).toBe(1);
   });
 
   test('stops writing when the connection changes', async () => {

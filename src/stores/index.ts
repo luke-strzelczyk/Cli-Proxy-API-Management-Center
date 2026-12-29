@@ -15,3 +15,4 @@ export {
   useQuotaStore,
 } from './useQuotaStore';
 export { useSubscriptionBillingStore } from './useSubscriptionBillingStore';
+export { useFxRatesStore } from './useFxRatesStore';

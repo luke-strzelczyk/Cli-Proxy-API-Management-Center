@@ -10,6 +10,7 @@ import {
   extractWeeklyQuotaWindow,
   formatPaidUntilCountdown,
   formatPaidUntilDate,
+  formatSubscriptionDisplayPrice,
   formatSubscriptionPrice,
   parseAuthFileSubscriptionMeta,
   parsePaidUntilMs,
@@ -466,6 +467,11 @@ describe('summary', () => {
         { currency: 'EUR', amount: 200 },
         { currency: 'PLN', amount: 500.5 },
       ],
+      convertedMonthlyTotal: null,
+      unconvertedByCurrency: [
+        { currency: 'EUR', amount: 200 },
+        { currency: 'PLN', amount: 500.5 },
+      ],
       nextBilling: {
         paidUntilMs: parsePaidUntilMs('2027-01-10') as number,
         autoRenew: false,
@@ -495,9 +501,87 @@ describe('summary', () => {
     });
     expect(summarizeSubscriptions([], now)).toEqual({
       monthlyByCurrency: [],
+      convertedMonthlyTotal: null,
+      unconvertedByCurrency: [],
       nextBilling: null,
       cutoffEndingCount: 0,
     });
+  });
+
+  describe('in one display currency', () => {
+    const fxRates = { plnPerUsd: 4, plnPerEur: 5, source: 'revolut' as const, fetchedAt: 1 };
+    const cost = (price: number, currency: string, more = {}) =>
+      resolve('claude', { price, currency, ...more });
+    const mixed = [
+      cost(100, 'PLN'),
+      cost(1200, 'EUR', { billingPeriod: 'yearly' }),
+      cost(20, 'USD'),
+      cost(30, 'GBP'),
+    ];
+    const totals = (
+      list: typeof mixed,
+      displayCurrency: 'PLN' | 'EUR' | 'USD',
+      rates: typeof fxRates | null = fxRates
+    ) => {
+      const summary = summarizeSubscriptions(list, now, 'en', { displayCurrency, fxRates: rates });
+      return [summary.convertedMonthlyTotal, summary.unconvertedByCurrency];
+    };
+
+    test('adds up what has a rate and keeps the rest apart', () => {
+      const pounds = [{ currency: 'GBP', amount: 30 }];
+      expect(totals(mixed, 'PLN')).toEqual([
+        { currency: 'PLN', amount: 680, approximate: true },
+        pounds,
+      ]);
+      expect(totals(mixed, 'EUR')).toEqual([
+        { currency: 'EUR', amount: 136, approximate: true },
+        pounds,
+      ]);
+      expect(totals(mixed, 'USD')).toEqual([
+        { currency: 'USD', amount: 170, approximate: true },
+        pounds,
+      ]);
+    });
+
+    test('is exact while nothing had to be converted', () => {
+      expect(totals([cost(100, 'PLN'), cost(50.5, 'PLN')], 'PLN')).toEqual([
+        { currency: 'PLN', amount: 150.5, approximate: false },
+        [],
+      ]);
+    });
+
+    test('is absent without rates or without a convertible price', () => {
+      const [total, rest] = totals(mixed, 'PLN', null);
+      expect(total).toBeNull();
+      expect(rest).toHaveLength(4);
+      expect(totals([cost(30, 'GBP')], 'PLN')).toEqual([null, [{ currency: 'GBP', amount: 30 }]]);
+    });
+
+    test('the next bill is shown in it too', () => {
+      const list = [cost(20, 'USD', { paidUntil: '2027-01-10' })];
+      const label = (options = {}) =>
+        summarizeSubscriptions(list, now, 'en', options).nextBilling?.priceLabel;
+      expect(label({ displayCurrency: 'PLN', fxRates })).toBe('~80 PLN/mo');
+      expect(label()).toBe('$20/mo');
+    });
+  });
+
+  test('a price names what it was converted from', () => {
+    const fxRates = { plnPerUsd: 4, plnPerEur: 5, source: 'revolut' as const, fetchedAt: 1 };
+    const show = (currency: string | null, rates: typeof fxRates | null = fxRates) =>
+      formatSubscriptionDisplayPrice(2400, currency, 'yearly', 'en', {
+        displayCurrency: 'PLN',
+        fxRates: rates,
+      });
+    expect(show('USD')).toEqual({
+      label: '~9,600 PLN/yr',
+      original: { label: '$2,400/yr', rate: 4 },
+    });
+    expect(show('PLN')).toEqual({ label: '2,400 PLN/yr', original: null });
+    expect(show('GBP')).toEqual({ label: '£2,400/yr', original: null });
+    expect(show(null)).toEqual({ label: '2,400/yr', original: null });
+    expect(show('USD', null)).toEqual({ label: '$2,400/yr', original: null });
+    expect(formatSubscriptionDisplayPrice(null, 'USD', 'monthly')).toBeNull();
   });
 });
 

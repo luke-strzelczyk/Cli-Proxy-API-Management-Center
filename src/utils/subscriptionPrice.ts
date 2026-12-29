@@ -2,7 +2,8 @@
 
 export type SubscriptionBillingPeriod = 'monthly' | 'yearly';
 
-export const SUBSCRIPTION_CURRENCIES = ['PLN', 'EUR', 'USD', 'GBP'] as const;
+/** The currencies offered for a price. A stored price may still use any other ISO code. */
+export const SUBSCRIPTION_CURRENCIES = ['PLN', 'EUR', 'USD'] as const;
 
 export const parseBillingPeriod = (value: unknown): SubscriptionBillingPeriod | null =>
   value === 'monthly' || value === 'yearly' ? value : null;

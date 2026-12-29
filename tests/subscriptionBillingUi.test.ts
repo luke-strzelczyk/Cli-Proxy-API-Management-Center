@@ -7,11 +7,13 @@ import { CodexQuotaBody } from '@/features/quota/providers/codex/CodexQuotaBody'
 import { QUOTA_CLASS_KEYS, bindQuotaClasses } from '@/features/quota/types';
 import { VaultHeader } from '@/features/authFiles/components/VaultHeader';
 import { QuotaHeader } from '@/features/quota/components/QuotaHeader';
+import { DisplayCurrencySwitch } from '@/features/subscription/DisplayCurrencySwitch';
 import { PlanPricesModal } from '@/features/subscription/PlanPricesModal';
 import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
 import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
 import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
 import type { CodexQuotaState } from '@/types';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import {
   resolveCredentialSubscription,
   summarizeSubscriptions,
@@ -319,5 +321,143 @@ describe('plan prices', () => {
       expect(header(() => {})).toContain('Plan prices');
       expect(header()).not.toContain('Plan prices');
     }
+  });
+});
+
+describe('display currency', () => {
+  const fxRates: FxRatesSnapshot = {
+    plnPerUsd: 4.1799,
+    plnPerEur: 4.4584,
+    source: 'revolut',
+    fetchedAt: 1,
+  };
+  const RATES = 'Revolut: 1 USD = 4.18 PLN · 1 EUR = 4.46 PLN';
+
+  test('the switch marks the choice and names the rates in use', () => {
+    const render = (rates: FxRatesSnapshot | null) =>
+      renderToStaticMarkup(
+        createElement(DisplayCurrencySwitch, { value: 'EUR', fxRates: rates, onChange: () => {} })
+      );
+    const markup = render(fxRates);
+    expect(markup).toContain('role="group" aria-label="Display currency"');
+    expect(markup.match(/<button/g)).toHaveLength(3);
+    expect(markup).toMatch(/aria-pressed="true">EUR</);
+    expect(markup.match(/aria-pressed="false"/g)).toHaveLength(2);
+    expect(markup).toContain(`title="${RATES}"`);
+    expect(render({ ...fxRates, source: 'nbp-c' })).toContain('title="NBP C: 1 USD');
+    expect(render(null)).toContain('Exchange rates are not loaded');
+  });
+
+  const shownBadge = (
+    currency: string,
+    displayCurrency: DisplayCurrency,
+    rates: FxRatesSnapshot | null = fxRates,
+    onEdit: (() => void) | undefined = () => {}
+  ) =>
+    renderToStaticMarkup(
+      createElement(SubscriptionBadge, {
+        resolved: resolve({ price: 200, currency }),
+        variant: 'compact',
+        onEdit,
+        now,
+        displayCurrency,
+        fxRates: rates,
+      })
+    );
+
+  test('a converted badge is marked as approximate and explains itself', () => {
+    const markup = shownBadge('USD', 'PLN');
+    expect(markup).toContain('>~835.98 PLN/mo<');
+    expect(markup).toContain('Original: $200/mo · Revolut 4.18');
+    expect(shownBadge('PLN', 'USD')).toContain('Original: 200 PLN/mo · Revolut 0.2392');
+  });
+
+  test('a badge in its own currency, without rates or without a rate is left alone', () => {
+    expect(shownBadge('PLN', 'PLN')).toContain('>200 PLN/mo<');
+    expect(shownBadge('USD', 'PLN', null)).toContain('>$200/mo<');
+    expect(shownBadge('GBP', 'PLN')).toContain('>£200/mo<');
+    for (const markup of [shownBadge('USD', 'PLN', null), shownBadge('GBP', 'PLN')]) {
+      expect(markup).not.toMatch(/~|Original|NaN/);
+    }
+  });
+
+  test('a read-only badge explains its price too', () => {
+    const markup = renderToStaticMarkup(
+      createElement(SubscriptionBadge, {
+        resolved: resolve({ price: 200, currency: 'USD' }),
+        variant: 'compact',
+        now,
+        displayCurrency: 'PLN',
+        fxRates,
+      })
+    );
+    expect(markup).toContain('title="Original: $200/mo · Revolut 4.18"');
+  });
+
+  test('the header shows one total and breaks it down in the tooltip', () => {
+    const classes = { dot: 'dot', text: 'text', attention: 'attention' };
+    const render = (list: AuthFileSubscriptionMeta[], rates: FxRatesSnapshot | null = fxRates) =>
+      renderToStaticMarkup(
+        createElement(SubscriptionSummaryMeta, {
+          summary: summarizeSubscriptions(
+            list.map((meta) => resolve(meta)),
+            now,
+            'en',
+            { displayCurrency: 'PLN', fxRates: rates }
+          ),
+          now,
+          fxRates: rates,
+          classes,
+        })
+      );
+    const pln = { price: 100, currency: 'PLN' };
+    const usd = { price: 200, currency: 'USD' };
+    const gbp = { price: 30, currency: 'GBP' };
+    const converted = render([pln, usd, gbp]);
+    expect(converted).toContain('>~935.98 PLN/mo + £30/mo<');
+    expect(converted).toContain('Original: £30/mo + 100 PLN/mo + $200/mo');
+    expect(converted).toContain(RATES);
+    expect(render([pln])).toContain('>100 PLN/mo<');
+    expect(render([pln])).not.toMatch(/Original|Revolut/);
+    expect(render([pln, usd], null)).toContain('>100 PLN/mo + $200/mo<');
+  });
+
+  test('the timeline marker shows the converted price and the original', () => {
+    const markup = renderToStaticMarkup(
+      createElement(QuotaTimeline, {
+        entries: [{ file: { name: 'a.json', type: 'claude' }, type: 'claude' }],
+        quotaFor: () => quota,
+        displayNameFor: (name: string) => name,
+        subscriptionFor: () =>
+          resolve({ paidUntil: '2027-01-01', price: 200, currency: 'USD' }, quota),
+        displayCurrency: 'PLN',
+        fxRates,
+        resolvedTheme: 'light',
+        now,
+      })
+    );
+    expect(markup).toContain('~835.98 PLN/mo · Original: $200/mo · Revolut 4.18');
+  });
+
+  test('pounds are no longer offered but stay selected where they are stored', () => {
+    const render = (currency: string) =>
+      renderToStaticMarkup(
+        createElement(PlanPricesModal, {
+          open: true,
+          files: [],
+          planPrices: {
+            codex: {
+              updatedAt: 1,
+              plans: { pro: { price: 5, currency, billingPeriod: 'monthly' } },
+            },
+          },
+          activePlans: new Set<string>(),
+          resolvedTheme: 'light',
+          onClose: () => {},
+        })
+      );
+    expect(render('GBP')).toContain('GBP');
+    expect(render('PLN')).not.toContain('GBP');
+    expect(render('PLN')).toContain('Fetch official prices');
   });
 });

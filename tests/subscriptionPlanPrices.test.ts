@@ -245,14 +245,19 @@ describe('stored plan prices', () => {
         plan_max20: good,
       })
     ).toEqual({ updatedAt: 5, plans: { pro: pln(100) } });
-    expect(parse({ free: good })).toBeNull();
     expect(parse({ pro: good }, 'today')).toBeNull();
+    expect(parse({ pro: good }, Infinity)).toBeNull();
+    expect(parse({}, undefined)).toEqual({ updatedAt: 5, plans: {} });
+    for (const plans of [undefined, null, [], 'none']) expect(parse(plans)).toBeNull();
+    expect(parseProviderPlanPrices('codex', { plans: {} })).toBeNull();
     expect(parseProviderPlanPrices('codex', null)).toBeNull();
   });
 
-  test('no prices serialize to null, which clears the field', () => {
+  test('cleared prices keep their date in a round trip; only a missing entry is null', () => {
+    const cleared = { updatedAt: 5, plans: {} };
+    expect(serializeProviderPlanPrices(cleared)).toEqual({ updated_at: 5, plans: {} });
+    expect(parseProviderPlanPrices('codex', serializeProviderPlanPrices(cleared))).toEqual(cleared);
     expect(serializeProviderPlanPrices(null)).toBeNull();
-    expect(serializeProviderPlanPrices({ updatedAt: 5, plans: {} })).toBeNull();
   });
 
   test('the newest copy wins', () => {
@@ -262,6 +267,15 @@ describe('stored plan prices', () => {
     expect(mergeProviderPlanPrices(newer, older)).toBe(newer);
     expect(mergeProviderPlanPrices(null, older)).toBe(older);
     expect(mergeProviderPlanPrices(older, null)).toBe(older);
+  });
+
+  test('clearing counts as an edit: the newer of a clear and a price wins', () => {
+    const cleared = (updatedAt: number) => ({ updatedAt, plans: {} });
+    const priced = { updatedAt: 2, plans: { pro: pln(2) } };
+    expect(mergeProviderPlanPrices(priced, cleared(3)).plans).toEqual({});
+    expect(mergeProviderPlanPrices(cleared(3), priced).plans).toEqual({});
+    expect(mergeProviderPlanPrices(cleared(1), priced)).toBe(priced);
+    expect(mergeProviderPlanPrices(priced, cleared(1))).toBe(priced);
   });
 });
 

@@ -13,6 +13,7 @@ import { maskEmails } from '@/utils/lgbMask';
 import { getTypeLabel } from '@/features/authFiles/constants';
 import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
 import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import type { ResolvedSubscriptionBilling } from '@/utils/subscriptionBilling';
 import { bindQuotaClasses } from '../types';
 import { QUOTA_ADAPTERS, type QuotaCardState } from '../providers';
@@ -54,6 +55,9 @@ export type QuotaCardProps = {
   subscriptionDisabled?: boolean;
   /** Clock the subscription was resolved against. */
   now?: number;
+  /** Shows the subscription price in this currency. */
+  displayCurrency?: DisplayCurrency;
+  fxRates?: FxRatesSnapshot | null;
   onRefresh: () => void;
   onReset: () => void;
 };
@@ -74,6 +78,8 @@ export function QuotaCard(props: QuotaCardProps) {
     onEditSubscription,
     subscriptionDisabled = false,
     now = 0,
+    displayCurrency,
+    fxRates,
     onRefresh,
     onReset,
   } = props;
@@ -188,6 +194,8 @@ export function QuotaCard(props: QuotaCardProps) {
             onEdit={onEditSubscription}
             disabled={subscriptionDisabled}
             now={now}
+            displayCurrency={displayCurrency}
+            fxRates={fxRates}
           />
         </div>
       )}

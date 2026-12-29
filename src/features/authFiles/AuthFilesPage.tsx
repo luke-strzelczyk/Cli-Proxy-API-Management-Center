@@ -610,8 +610,7 @@ export function AuthFilesPage() {
   /* ---------- Subscriptions: paid until, price, weekly-limit cutoffs ---------- */
 
   const billing = useSubscriptionBilling(files);
-  const resolveBilling = billing.resolve;
-  const editBilling = billing.edit;
+  const { resolve: resolveBilling, edit: editBilling, displayCurrency, fxRates } = billing;
   // Quotas already loaded here or on the quota page; without them only the cutoff is unknown.
   const quotaMaps = useQuotaStore(
     useShallow((state) =>
@@ -647,9 +646,10 @@ export function AuthFilesPage() {
     return summarizeSubscriptions(
       [...byFile.values()].filter((resolved) => resolved !== undefined),
       billing.now,
-      i18n.resolvedLanguage
+      i18n.resolvedLanguage,
+      { displayCurrency, fxRates }
     );
-  }, [billing.now, billingByKey, files, i18n.resolvedLanguage]);
+  }, [billing.now, billingByKey, displayCurrency, files, fxRates, i18n.resolvedLanguage]);
   const handleEditSubscription = useCallback(
     (file: (typeof files)[number]) => {
       const { quotaType, quota } = billingInputs(file);
@@ -676,6 +676,8 @@ export function AuthFilesPage() {
       entranceDelayMs={cardEntranceDelay(index)}
       subscription={billingByKey.get(getQuotaCacheKey(file))}
       now={billing.now}
+      displayCurrency={displayCurrency}
+      fxRates={fxRates}
       onEditSubscription={handleEditSubscription}
       onShowModels={showModels}
       onDownload={handleDownload}
@@ -710,6 +712,7 @@ export function AuthFilesPage() {
         refreshingQuotas={refreshingQuotas}
         quotaRefreshDisabled={quotaTargets.length === 0}
         billingSummary={billingSummary}
+        fxRates={fxRates}
         onOpenPlanPrices={billing.openPlanPrices}
         now={billing.now}
       />
@@ -754,6 +757,9 @@ export function AuthFilesPage() {
           onPageSizeCommit={commitPageSizeInput}
           layout={layout}
           onLayoutChange={setLayout}
+          displayCurrency={displayCurrency}
+          fxRates={fxRates}
+          onDisplayCurrencyChange={billing.setDisplayCurrency}
           deleteLabel={deleteAllButtonLabel}
           deleteDisabled={disableControls || loading || deletingAll || files.length === 0}
           deleteLoading={deletingAll}

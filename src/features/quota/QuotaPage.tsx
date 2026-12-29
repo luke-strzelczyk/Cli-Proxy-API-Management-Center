@@ -38,6 +38,7 @@ import { maskEmails } from '@/utils/lgbMask';
 import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { isRuntimeOnlyAuthFile } from '@/features/authFiles/constants';
+import { DisplayCurrencySwitch } from '@/features/subscription/DisplayCurrencySwitch';
 import { PlanPricesModal } from '@/features/subscription/PlanPricesModal';
 import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
 import { useSubscriptionBilling } from '@/features/subscription/useSubscriptionBilling';
@@ -290,7 +291,7 @@ export function QuotaPage() {
   /* ---------- Subscriptions: paid until, price, weekly-limit cutoffs ---------- */
 
   const billing = useSubscriptionBilling(files);
-  const resolveBilling = billing.resolve;
+  const { resolve: resolveBilling, displayCurrency, fxRates } = billing;
   const resolvedBillingByKey = useMemo(() => {
     const byKey = new Map<string, ResolvedSubscriptionBilling>();
     entries.forEach((entry) => {
@@ -313,9 +314,10 @@ export function QuotaPage() {
     return summarizeSubscriptions(
       [...byFile.values()].filter((resolved) => resolved !== undefined),
       billing.now,
-      i18n.resolvedLanguage
+      i18n.resolvedLanguage,
+      { displayCurrency, fxRates }
     );
-  }, [billing.now, entries, i18n.resolvedLanguage, subscriptionFor]);
+  }, [billing.now, displayCurrency, entries, fxRates, i18n.resolvedLanguage, subscriptionFor]);
 
   // 剪枝：文件列表落定后，各 provider 缓存只保留仍存在的凭证
   useEffect(() => {
@@ -443,6 +445,8 @@ export function QuotaPage() {
         }
         subscriptionDisabled={disableControls}
         now={billing.now}
+        displayCurrency={displayCurrency}
+        fxRates={fxRates}
         onRefresh={() => void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
         onReset={() => resetQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
       />
@@ -462,6 +466,7 @@ export function QuotaPage() {
         onRefreshAll={handleRefreshAll}
         onOpenPlanPrices={billing.openPlanPrices}
         billingSummary={billingSummary}
+        fxRates={fxRates}
         now={billing.now}
       />
 
@@ -514,6 +519,11 @@ export function QuotaPage() {
                 size="sm"
               />
             </div>
+            <DisplayCurrencySwitch
+              value={displayCurrency}
+              fxRates={fxRates}
+              onChange={billing.setDisplayCurrency}
+            />
             <CardLayoutSwitch value={layout} onChange={handleLayoutChange} />
           </div>
         </div>
@@ -612,6 +622,8 @@ export function QuotaPage() {
           quotaFor={getQuota}
           displayNameFor={displayNameFor}
           subscriptionFor={subscriptionFor}
+          displayCurrency={displayCurrency}
+          fxRates={fxRates}
           resolvedTheme={resolvedTheme}
         />
       </section>

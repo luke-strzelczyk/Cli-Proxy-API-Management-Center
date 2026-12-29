@@ -1753,7 +1753,16 @@
     "plan_price_used": "Using {{plan}} plan price",
     "plan_default_hint": "Plan default ({{plan}}): {{price}}. Leave blank to follow it, or enter an override.",
     "plan_default_missing": "No default price for {{plan}} yet.",
-    "plan_default_unknown": "Set reusable defaults in"
+    "plan_default_unknown": "Set reusable defaults in",
+    "display_currency": "Display currency",
+    "fx_rates": "{{source}}: 1 USD = {{usd}} PLN · 1 EUR = {{eur}} PLN",
+    "fx_missing": "Exchange rates are not loaded. Prices stay in their own currency.",
+    "price_original": "Original: {{price}}",
+    "price_original_rate": "Original: {{price}} · {{source}} {{rate}}",
+    "official_fetch": "Fetch official prices",
+    "official_loaded": "Loaded {{loaded}} of {{total}} official prices. Nothing is saved until you choose Save.",
+    "official_note": "Codex & Antigravity in PLN, Claude in USD — converted live",
+    "official_failed": "Could not load: {{providers}}. These prices are unchanged."
   },
   "routing": {
     "title": "Yönlendirme",

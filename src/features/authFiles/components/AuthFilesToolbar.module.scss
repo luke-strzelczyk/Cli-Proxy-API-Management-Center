@@ -12,8 +12,9 @@
 /* ---------- 搜索 ---------- */
 
 .search {
-  flex: 1 1 220px;
-  min-width: 180px;
+  /* Narrow enough to keep every control on one row at 1440px. */
+  flex: 1 1 170px;
+  min-width: 160px;
   max-width: 340px;
 
   /* Input 组件外层是 .form-group，去掉其默认下边距 */

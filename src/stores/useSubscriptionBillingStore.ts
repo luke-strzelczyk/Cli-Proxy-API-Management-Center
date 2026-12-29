@@ -191,15 +191,12 @@ export const useSubscriptionBillingStore = create<SubscriptionBillingState>((set
   const inFlight = new Map<string, { modified: number; promise: Promise<void> }>();
   /** Bumped by every save, so a download that started before it cannot undo it. */
   const saves = new Map<string, number>();
-  /** Providers whose cleared prices are still in some file; the next save writes them again. */
-  const unsynced = new Set<PlanPriceProvider>();
   let planPricesLoaded = true;
 
   const reset = () => {
     session = apiClient.getConnectionRevision();
     inFlight.clear();
     saves.clear();
-    unsynced.clear();
     planPricesLoaded = false;
     set({ entries: {}, planPrices: {}, lastSeenPlanByName: {} });
   };
@@ -393,8 +390,7 @@ export const useSubscriptionBillingStore = create<SubscriptionBillingState>((set
       for (const provider of PLAN_PRICE_PROVIDERS) {
         const plans = next[provider]?.plans;
         const current = get().planPrices[provider];
-        if (!plans) continue;
-        if (samePlanPrices(current?.plans ?? {}, plans) && !unsynced.has(provider)) continue;
+        if (!plans || samePlanPrices(current?.plans ?? {}, plans)) continue;
 
         // Never older than what it replaces, even when another device's clock runs ahead.
         const updatedAt = Math.max(Date.now(), (current?.updatedAt ?? 0) + 1);
@@ -417,13 +413,12 @@ export const useSubscriptionBillingStore = create<SubscriptionBillingState>((set
           if (revision !== apiClient.getConnectionRevision()) return;
         }
 
-        // One file is enough to share new prices, because the newest copy wins. A cleared price
-        // has no copy to win with, so a file that kept the old one would bring it back.
-        const incomplete = rejected !== null && (written.length === 0 || payload === null);
-        if (incomplete) failure ??= rejected;
-        if (rejected !== null && written.length === 0) continue;
-        if (incomplete) unsynced.add(provider);
-        else unsynced.delete(provider);
+        // One written file is enough, also for cleared prices: the newest copy wins over the ones
+        // in files that could not be written.
+        if (rejected !== null && written.length === 0) {
+          failure ??= rejected;
+          continue;
+        }
         patched ||= written.length > 0;
 
         set((state) => ({
@@ -433,7 +428,7 @@ export const useSubscriptionBillingStore = create<SubscriptionBillingState>((set
             ...Object.fromEntries(
               written.flatMap((name) => {
                 const entry = state.entries[name];
-                return entry ? [[name, { ...entry, planPrices: payload && prices }]] : [];
+                return entry ? [[name, { ...entry, planPrices: prices }]] : [];
               })
             ),
           },

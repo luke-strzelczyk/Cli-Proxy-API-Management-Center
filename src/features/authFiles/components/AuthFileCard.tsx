@@ -38,6 +38,7 @@ import { ProviderMark } from './ProviderMark';
 import { getSiwcBindingStatus, supportsSiwcBinding } from '@/features/oauth/siwcBinding';
 import { SiwcStatusBadge } from '@/features/oauth/components/SiwcStatusBadge';
 import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import type { ResolvedSubscriptionBilling } from '@/utils/subscriptionBilling';
 import styles from './AuthFileCard.module.scss';
 
@@ -61,6 +62,9 @@ export type AuthFileCardProps = {
   subscription?: ResolvedSubscriptionBilling;
   /** Clock the subscription was resolved against. */
   now?: number;
+  /** Shows the subscription price in this currency. */
+  displayCurrency?: DisplayCurrency;
+  fxRates?: FxRatesSnapshot | null;
   onEditSubscription?: (file: AuthFileItem) => void;
   onShowModels: (file: AuthFileItem) => void;
   onDownload: (name: string) => void;
@@ -90,6 +94,8 @@ export function AuthFileCard(props: AuthFileCardProps) {
     entranceDelayMs,
     subscription,
     now = 0,
+    displayCurrency,
+    fxRates,
     onEditSubscription,
     onShowModels,
     onDownload,
@@ -206,6 +212,8 @@ export function AuthFileCard(props: AuthFileCardProps) {
               onEdit={onEditSubscription && (() => onEditSubscription(file))}
               disabled={disableControls}
               now={now}
+              displayCurrency={displayCurrency}
+              fxRates={fxRates}
             />
           </div>
         )}

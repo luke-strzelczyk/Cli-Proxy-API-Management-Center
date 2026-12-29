@@ -17,15 +17,17 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatRelativeInstant, TYPE_COLORS } from '@/utils/quota';
 import { getQuotaCacheKey, getQuotaDisplayName } from '@/utils/quota/identity';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import {
   formatPaidUntilCountdown,
-  formatSubscriptionPrice,
+  formatSubscriptionDisplayPrice,
   type ResolvedSubscriptionBilling,
 } from '@/utils/subscriptionBilling';
 import { useNow } from '@/hooks/useNow';
 import { InfoTip } from '@/components/ui/Tooltip';
 import { getTypeLabel } from '@/features/authFiles/constants';
 import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
+import { describeOriginalPrice } from '@/features/subscription/fxText';
 import type { ResolvedTheme, ThemeColors } from '@/types';
 import {
   buildTimelineLanes,
@@ -70,6 +72,9 @@ export interface QuotaTimelineProps {
   displayNameFor: (name: string) => string;
   /** Adds a marker where each credential's subscription renews or ends. */
   subscriptionFor?: (entry: QuotaFileEntry) => ResolvedSubscriptionBilling | undefined;
+  /** Shows subscription prices in this currency. */
+  displayCurrency?: DisplayCurrency;
+  fxRates?: FxRatesSnapshot | null;
   resolvedTheme: ResolvedTheme;
   /** Injectable for tests/screenshots; defaults to the real clock. */
   now?: number;
@@ -84,6 +89,8 @@ export function QuotaTimeline({
   quotaFor,
   displayNameFor,
   subscriptionFor,
+  displayCurrency,
+  fxRates,
   resolvedTheme,
   now: nowProp,
   initialMode = 'weekly',
@@ -111,6 +118,14 @@ export function QuotaTimeline({
     () =>
       entries.map((entry) => {
         const subscription = subscriptionFor?.(entry);
+        const locale = i18n.resolvedLanguage;
+        const price = formatSubscriptionDisplayPrice(
+          subscription?.price,
+          subscription?.currency,
+          subscription?.billingPeriod,
+          locale,
+          { displayCurrency, fxRates }
+        );
         return {
           name: getQuotaCacheKey(entry.file),
           displayName:
@@ -121,17 +136,23 @@ export function QuotaTimeline({
           quota: quotaFor(entry),
           subscriptionEndMs: subscription?.paidUntilMs,
           subscriptionAutoRenew: subscription?.autoRenew,
-          subscriptionPriceLabel:
-            subscription &&
-            formatSubscriptionPrice(
-              subscription.price,
-              subscription.currency,
-              subscription.billingPeriod,
-              i18n.resolvedLanguage
-            ),
+          subscriptionPriceLabel: price
+            ? [price.label, describeOriginalPrice(t, price, fxRates, locale)]
+                .filter(Boolean)
+                .join(' · ')
+            : null,
         };
       }),
-    [entries, quotaFor, displayNameFor, subscriptionFor, i18n.resolvedLanguage]
+    [
+      entries,
+      quotaFor,
+      displayNameFor,
+      subscriptionFor,
+      displayCurrency,
+      fxRates,
+      i18n.resolvedLanguage,
+      t,
+    ]
   );
 
   // Keep the timeline hidden until at least one loaded credential exposes a

@@ -8,6 +8,8 @@ import type { CardLayout } from '@/components/ui/cardLayout';
 import { IconSearch, IconSlidersHorizontal, IconTrash2 } from '@/components/ui/icons';
 import { MAX_CARD_PAGE_SIZE, MIN_CARD_PAGE_SIZE } from '@/features/authFiles/constants';
 import type { AuthFilesSortMode, AuthFilesStatusFilterMode } from '@/features/authFiles/uiState';
+import { DisplayCurrencySwitch } from '@/features/subscription/DisplayCurrencySwitch';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import styles from './AuthFilesToolbar.module.scss';
 
 export type AuthFilesToolbarProps = {
@@ -24,6 +26,10 @@ export type AuthFilesToolbarProps = {
   onPageSizeCommit: (rawValue: string) => void;
   layout: CardLayout;
   onLayoutChange: (layout: CardLayout) => void;
+  /** The currency subscription prices are shown in. */
+  displayCurrency: DisplayCurrency;
+  fxRates: FxRatesSnapshot | null;
+  onDisplayCurrencyChange: (currency: DisplayCurrency) => void;
   deleteLabel: string;
   deleteDisabled: boolean;
   deleteLoading: boolean;
@@ -49,6 +55,9 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
     onPageSizeCommit,
     layout,
     onLayoutChange,
+    displayCurrency,
+    fxRates,
+    onDisplayCurrencyChange,
     deleteLabel,
     deleteDisabled,
     deleteLoading,
@@ -126,6 +135,12 @@ export function AuthFilesToolbar(props: AuthFilesToolbarProps) {
           size="sm"
         />
       </div>
+
+      <DisplayCurrencySwitch
+        value={displayCurrency}
+        fxRates={fxRates}
+        onChange={onDisplayCurrencyChange}
+      />
 
       <CardLayoutSwitch value={layout} onChange={onLayoutChange} />
 

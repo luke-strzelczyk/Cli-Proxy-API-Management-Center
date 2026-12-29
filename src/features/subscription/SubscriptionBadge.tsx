@@ -5,12 +5,14 @@
 
 import { useTranslation } from 'react-i18next';
 import { IconAlertTriangle, IconPencil } from '@/components/ui/icons';
+import type { DisplayCurrency, FxRatesSnapshot } from '@/utils/fxRates';
 import {
   formatPaidUntilCountdown,
   formatPaidUntilDate,
-  formatSubscriptionPrice,
+  formatSubscriptionDisplayPrice,
   type ResolvedSubscriptionBilling,
 } from '@/utils/subscriptionBilling';
+import { describeOriginalPrice } from './fxText';
 import styles from './SubscriptionBadge.module.scss';
 
 export interface SubscriptionBadgeProps {
@@ -19,6 +21,9 @@ export interface SubscriptionBadgeProps {
   onEdit?: () => void;
   disabled?: boolean;
   now: number;
+  /** Convert the price; without these it is shown as entered. */
+  displayCurrency?: DisplayCurrency;
+  fxRates?: FxRatesSnapshot | null;
 }
 
 const statusKey = (resolved: ResolvedSubscriptionBilling): string => {
@@ -33,6 +38,8 @@ export function SubscriptionBadge({
   onEdit,
   disabled = false,
   now,
+  displayCurrency,
+  fxRates,
 }: SubscriptionBadgeProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage;
@@ -55,19 +62,24 @@ export function SubscriptionBadge({
     );
   }
 
-  const price = formatSubscriptionPrice(
+  const price = formatSubscriptionDisplayPrice(
     resolved.price,
     resolved.currency,
     resolved.billingPeriod,
-    locale
+    locale,
+    { displayCurrency, fxRates }
   );
+  const originalPrice = describeOriginalPrice(t, price, fxRates, locale);
 
-  const title =
-    resolved.priceSource === 'plan' && resolved.detectedPlan
-      ? `${t('subscription_billing.edit')} · ${t('subscription_billing.plan_price_used', {
-          plan: t(resolved.detectedPlan.labelKey),
-        })}`
-      : t('subscription_billing.edit');
+  const title = [
+    t('subscription_billing.edit'),
+    resolved.priceSource === 'plan' &&
+      resolved.detectedPlan &&
+      t('subscription_billing.plan_price_used', { plan: t(resolved.detectedPlan.labelKey) }),
+    originalPrice,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const alert = (() => {
     if (severity === 'cutoff-ending') {
@@ -112,7 +124,7 @@ export function SubscriptionBadge({
             <IconPencil size={12} className={styles.pencil} aria-hidden="true" />
           )}
           {price ? (
-            <span className={styles.price}>{price}</span>
+            <span className={styles.price}>{price.label}</span>
           ) : (
             onEdit && <span className={styles.cue}>{t('subscription_billing.add_price')}</span>
           )}
@@ -141,7 +153,7 @@ export function SubscriptionBadge({
       {content}
     </button>
   ) : (
-    <div className={className} data-severity={severity}>
+    <div className={className} data-severity={severity} title={originalPrice ?? undefined}>
       {content}
     </div>
   );

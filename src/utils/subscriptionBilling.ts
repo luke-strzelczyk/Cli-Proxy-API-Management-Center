@@ -11,6 +11,7 @@
  */
 
 import type { AuthFileItem, CodexQuotaState } from '@/types';
+import { convertCurrency, type DisplayCurrency, type FxRatesSnapshot } from '@/utils/fxRates';
 import { isRecord } from '@/utils/helpers';
 import { parseIsoToMs, resolveResetMs } from '@/utils/quota/resetInstants';
 import { resolveCodexSubscriptionActiveUntil } from '@/utils/quota/resolvers';
@@ -76,9 +77,26 @@ export interface WeeklyQuotaWindow {
   remainingPercent: number | null;
 }
 
+/** How to show prices. Without a currency or rates, every price keeps its own currency. */
+export interface SubscriptionDisplayOptions {
+  displayCurrency?: DisplayCurrency;
+  fxRates?: FxRatesSnapshot | null;
+}
+
+export interface SubscriptionDisplayPrice {
+  /** `836 PLN/mo`, or `~836 PLN/mo` when converted. */
+  label: string;
+  /** The price as it was entered and the rate applied to it; null when nothing was converted. */
+  original: { label: string; rate: number } | null;
+}
+
 export interface SubscriptionSummary {
-  /** Monthly run-rate, one row per currency. Different currencies are never added together. */
+  /** Monthly run-rate as entered, one row per currency. */
   monthlyByCurrency: Array<{ currency: string; amount: number }>;
+  /** Everything that has an exchange rate, in the display currency; null without one. */
+  convertedMonthlyTotal: { currency: DisplayCurrency; amount: number; approximate: boolean } | null;
+  /** The rows of `monthlyByCurrency` that `convertedMonthlyTotal` leaves out. */
+  unconvertedByCurrency: Array<{ currency: string; amount: number }>;
   nextBilling: {
     paidUntilMs: number;
     autoRenew: boolean | null;
@@ -438,6 +456,23 @@ export function formatSubscriptionPrice(
   return `${amount}${billingPeriod === 'yearly' ? '/yr' : '/mo'}`;
 }
 
+/** A price in the display currency, or in its own when it cannot be converted. */
+export function formatSubscriptionDisplayPrice(
+  price: number | null | undefined,
+  currency: string | null | undefined,
+  billingPeriod: SubscriptionBillingPeriod | null | undefined,
+  locale?: string,
+  { displayCurrency, fxRates }: SubscriptionDisplayOptions = {}
+): SubscriptionDisplayPrice | null {
+  const native = formatSubscriptionPrice(price, currency, billingPeriod, locale);
+  if (native === null) return null;
+  const shown =
+    displayCurrency && convertCurrency(price as number, currency, displayCurrency, fxRates);
+  if (!shown?.converted || shown.rateUsed === null) return { label: native, original: null };
+  const label = formatSubscriptionPrice(shown.amount, shown.currency, billingPeriod, locale);
+  return { label: `~${label}`, original: { label: native, rate: shown.rateUsed } };
+}
+
 /** `Jan 15`, with the year only when the day is far enough away to be ambiguous. */
 export function formatPaidUntilDate(paidUntilMs: number, nowMs: number, locale?: string): string {
   const far = Math.abs(calendarDaysBetween(nowMs, paidUntilMs)) > SHOW_YEAR_AFTER_DAYS;
@@ -473,7 +508,8 @@ export function formatPaidUntilCountdown(
 export function summarizeSubscriptions(
   resolvedList: readonly ResolvedSubscriptionBilling[],
   nowMs: number,
-  locale?: string
+  locale?: string,
+  options: SubscriptionDisplayOptions = {}
 ): SubscriptionSummary {
   const totals = new Map<string, number>();
   let next: ResolvedSubscriptionBilling | null = null;
@@ -498,14 +534,44 @@ export function summarizeSubscriptions(
     }
   }
 
+  const monthlyByCurrency = [...totals]
+    .map(([currency, amount]) => ({ currency, amount: Math.round(amount * 100) / 100 }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
+  const { displayCurrency, fxRates } = options;
+  const unconvertedByCurrency: SubscriptionSummary['unconvertedByCurrency'] = [];
+  const converted = monthlyByCurrency.flatMap((row) => {
+    const shown =
+      displayCurrency && fxRates
+        ? convertCurrency(row.amount, row.currency, displayCurrency, fxRates)
+        : null;
+    if (shown && shown.rateUsed !== null) return [shown];
+    unconvertedByCurrency.push(row);
+    return [];
+  });
+  const convertedMonthlyTotal =
+    displayCurrency && converted.length > 0
+      ? {
+          currency: displayCurrency,
+          amount: Math.round(converted.reduce((sum, row) => sum + row.amount, 0) * 100) / 100,
+          approximate: converted.some((row) => row.converted),
+        }
+      : null;
+
   return {
-    monthlyByCurrency: [...totals]
-      .map(([currency, amount]) => ({ currency, amount: Math.round(amount * 100) / 100 }))
-      .sort((a, b) => a.currency.localeCompare(b.currency)),
+    monthlyByCurrency,
+    convertedMonthlyTotal,
+    unconvertedByCurrency,
     nextBilling: next && {
       paidUntilMs: next.paidUntilMs as number,
       autoRenew: next.autoRenew,
-      priceLabel: formatSubscriptionPrice(next.price, next.currency, next.billingPeriod, locale),
+      priceLabel:
+        formatSubscriptionDisplayPrice(
+          next.price,
+          next.currency,
+          next.billingPeriod,
+          locale,
+          options
+        )?.label ?? null,
     },
     cutoffEndingCount,
   };

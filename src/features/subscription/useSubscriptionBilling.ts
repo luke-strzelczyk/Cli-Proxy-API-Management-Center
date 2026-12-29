@@ -7,7 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { isRuntimeOnlyAuthFile, normalizeProviderKey } from '@/features/authFiles/constants';
 import { useNow } from '@/hooks/useNow';
-import { useQuotaStore, useSubscriptionBillingStore } from '@/stores';
+import {
+  useAuthStore,
+  useFxRatesStore,
+  useQuotaStore,
+  useSubscriptionBillingStore,
+} from '@/stores';
 import type { AuthFileItem } from '@/types';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import {
@@ -21,6 +26,7 @@ import {
   readLivePlanKey,
   resolveCredentialPlan,
 } from '@/utils/subscriptionPlanPrices';
+import { HOUR_MS } from '@/utils/time/durations';
 
 /** The account dialog fades out (160ms) and returns focus before the next dialog takes it. */
 const DIALOG_HANDOVER_MS = 200;
@@ -50,6 +56,11 @@ export function useSubscriptionBilling(files: AuthFileItem[]) {
       antigravity: state.antigravityQuota,
     }))
   );
+  const connected = useAuthStore((state) => state.connectionStatus === 'connected');
+  const displayCurrency = useFxRatesStore((state) => state.displayCurrency);
+  const setDisplayCurrency = useFxRatesStore((state) => state.setDisplayCurrency);
+  const fxRates = useFxRatesStore((state) => state.rates);
+  const ensureRates = useFxRatesStore((state) => state.ensureRates);
   const [editing, setEditing] = useState<SubscriptionEditTarget | null>(null);
   const [planPricesOpen, setPlanPricesOpen] = useState(false);
   const handover = useRef<number | undefined>(undefined);
@@ -59,7 +70,14 @@ export function useSubscriptionBilling(files: AuthFileItem[]) {
     void hydrateForFiles(files);
   }, [files, hydrateForFiles]);
 
-  // After the effect above, which brings back the plans seen in earlier sessions.
+  // Prices keep their own currency until rates arrive. A page left open asks again every hour, and
+  // the store skips the request while its rates are fresh.
+  const hour = Math.floor(now / HOUR_MS);
+  useEffect(() => {
+    if (connected) void ensureRates();
+  }, [connected, ensureRates, hour]);
+
+  // After `hydrateForFiles`, which brings back the plans seen in earlier sessions.
   useEffect(() => {
     files.forEach((file) => {
       const provider = planPriceProviderOf(file);
@@ -146,5 +164,8 @@ export function useSubscriptionBilling(files: AuthFileItem[]) {
     planPricesOpen,
     openPlanPrices,
     closePlanPrices,
+    displayCurrency,
+    setDisplayCurrency,
+    fxRates,
   };
 }

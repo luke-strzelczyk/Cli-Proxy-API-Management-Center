@@ -3,6 +3,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { IconDollarSign, IconRefreshCw, IconSidebarQuota, IconUpload } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
 import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
+import type { FxRatesSnapshot } from '@/utils/fxRates';
 import type { SubscriptionSummary } from '@/utils/subscriptionBilling';
 import styles from './VaultHeader.module.scss';
 
@@ -35,6 +36,8 @@ export type VaultHeaderProps = {
   onOpenPlanPrices?: () => void;
   /** lgb: subscription cost and next date; `now` decides whether the year is shown. */
   billingSummary?: SubscriptionSummary;
+  /** The rates `billingSummary` was converted with. */
+  fxRates?: FxRatesSnapshot | null;
   now?: number;
 };
 
@@ -64,6 +67,7 @@ export function VaultHeader(props: VaultHeaderProps) {
     quotaRefreshDisabled = false,
     onOpenPlanPrices,
     billingSummary,
+    fxRates,
     now = 0,
   } = props;
   const { t } = useTranslation();
@@ -96,7 +100,12 @@ export function VaultHeader(props: VaultHeaderProps) {
             </>
           )}
           {billingSummary && (
-            <SubscriptionSummaryMeta summary={billingSummary} now={now} classes={SUMMARY_CLASSES} />
+            <SubscriptionSummaryMeta
+              summary={billingSummary}
+              now={now}
+              fxRates={fxRates}
+              classes={SUMMARY_CLASSES}
+            />
           )}
         </p>
       </div>

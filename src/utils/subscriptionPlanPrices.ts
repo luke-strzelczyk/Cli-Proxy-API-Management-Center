@@ -32,7 +32,7 @@ export type PlanPriceEntry = {
   billingPeriod: SubscriptionBillingPeriod;
 };
 
-/** Empty `plans` with a recent `updatedAt` records that the prices were cleared. */
+/** Empty `plans` is a tombstone: it records that the prices were cleared, and when. */
 export type ProviderPlanPrices = { updatedAt: number; plans: Record<string, PlanPriceEntry> };
 
 export type PlanPriceCatalog = Partial<Record<PlanPriceProvider, ProviderPlanPrices>>;
@@ -163,7 +163,10 @@ export function resolveCredentialPlan(
 
 /* ------------------------------------------------------------- stored values */
 
-/** Read an `lgb_plan_prices` object. Unknown plans and invalid prices are dropped one by one. */
+/**
+ * Read an `lgb_plan_prices` object. Unknown plans and invalid prices are dropped one by one; an
+ * object left without plans still counts, because its date outranks older copies.
+ */
 export function parseProviderPlanPrices(
   provider: PlanPriceProvider,
   raw: unknown
@@ -182,14 +185,14 @@ export function parseProviderPlanPrices(
       plans[planKey] = { price, currency, billingPeriod };
     }
   }
-  return Object.keys(plans).length > 0 ? { updatedAt, plans } : null;
+  return { updatedAt, plans };
 }
 
-/** The `lgb_plan_prices` payload; null clears it. */
+/** The `lgb_plan_prices` payload. Cleared prices keep their date, so they outrank older copies. */
 export function serializeProviderPlanPrices(
   entry: ProviderPlanPrices | null
 ): Record<string, unknown> | null {
-  if (!entry || Object.keys(entry.plans).length === 0) return null;
+  if (!entry) return null;
   return {
     updated_at: entry.updatedAt,
     plans: Object.fromEntries(

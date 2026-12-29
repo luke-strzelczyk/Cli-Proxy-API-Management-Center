@@ -3,16 +3,18 @@
  * change updates their cost without editing the account.
  */
 
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
+import { IconAlertTriangle, IconDownload } from '@/components/ui/icons';
 import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
 import { getTypeLabel } from '@/features/authFiles/constants';
-import { useNotificationStore, useSubscriptionBillingStore } from '@/stores';
+import { useFxRatesStore, useNotificationStore, useSubscriptionBillingStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
 import { getErrorMessage } from '@/utils/helpers';
+import { fetchOfficialPlanPrices, type OfficialPlanPricesResult } from '@/utils/officialPlanPrices';
 import {
   PAID_PLANS,
   PLAN_PRICE_PROVIDERS,
@@ -23,6 +25,7 @@ import {
   type PlanPriceRow,
 } from '@/utils/subscriptionPlanPrices';
 import { SUBSCRIPTION_CURRENCIES } from '@/utils/subscriptionPrice';
+import { describeFxRates } from './fxText';
 import { Segmented } from './Segmented';
 import styles from './PlanPricesModal.module.scss';
 
@@ -39,6 +42,17 @@ export interface PlanPricesModalProps {
 
 const NO_EDITS: Record<string, PlanPriceRow> = {};
 const NO_ERRORS: ReadonlySet<string> = new Set();
+const PLAN_COUNT = Object.values(PAID_PLANS).flat().length;
+
+/** Fetched prices as edited rows, so they stay a preview until the form is saved. */
+const officialRows = ({ plans }: OfficialPlanPricesResult): Record<string, PlanPriceRow> =>
+  Object.fromEntries(
+    PLAN_PRICE_PROVIDERS.flatMap((provider) =>
+      Object.entries(plans[provider] ?? {}).flatMap(([planKey, entry]) =>
+        entry ? [[planId(provider, planKey), { ...entry, price: String(entry.price) }]] : []
+      )
+    )
+  );
 
 /** Mounted for as long as the page is, so closing animates and returns focus to the trigger. */
 export function PlanPricesModal({
@@ -49,32 +63,58 @@ export function PlanPricesModal({
   resolvedTheme,
   onClose,
 }: PlanPricesModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const showNotification = useNotificationStore((state) => state.showNotification);
   const savePlanPrices = useSubscriptionBillingStore((state) => state.savePlanPrices);
+  const fxRates = useFxRatesStore((state) => state.rates);
+  const ensureRates = useFxRatesStore((state) => state.ensureRates);
 
   // Only edited rows are held here; the others show the catalog as it is now.
   const [edits, setEdits] = useState(NO_EDITS);
   const [errors, setErrors] = useState(NO_ERRORS);
   const [saving, setSaving] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [official, setOfficial] = useState<OfficialPlanPricesResult | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setEdits(NO_EDITS);
       setErrors(NO_ERRORS);
+      setFetching(false);
+      setOfficial(null);
     }
   }
+  // Closing the dialog abandons a fetch: its prices must not appear in the next one.
+  const fetchId = useRef(0);
+  useEffect(
+    () => () => {
+      fetchId.current += 1;
+    },
+    [open]
+  );
 
   const update = (rowId: string, row: PlanPriceRow) => {
     setEdits((current) => ({ ...current, [rowId]: row }));
     setErrors(NO_ERRORS);
   };
 
+  const handleFetchOfficial = async () => {
+    const request = ++fetchId.current;
+    setFetching(true);
+    setOfficial(null);
+    const [result] = await Promise.all([fetchOfficialPlanPrices(), ensureRates({ force: true })]);
+    if (request !== fetchId.current) return;
+    setEdits((current) => ({ ...current, ...officialRows(result) }));
+    setErrors(NO_ERRORS);
+    setOfficial(result);
+    setFetching(false);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || fetching) return;
     const { elements } = event.currentTarget;
     const result = applyPlanPriceEdits(planPrices, edits);
     const invalid = new Set(result.ok ? [] : result.invalid);
@@ -116,7 +156,7 @@ export function PlanPricesModal({
           <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form={`${id}-form`} loading={saving}>
+          <Button type="submit" form={`${id}-form`} loading={saving} disabled={fetching}>
             {t('common.save')}
           </Button>
         </>
@@ -128,7 +168,58 @@ export function PlanPricesModal({
         onSubmit={(event) => void handleSubmit(event)}
         noValidate
       >
-        <p className={styles.intro}>{t('subscription_billing.plan_prices_intro')}</p>
+        <div className={styles.introRow}>
+          <p className={styles.intro}>{t('subscription_billing.plan_prices_intro')}</p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className={styles.fetch}
+            onClick={() => void handleFetchOfficial()}
+            loading={fetching}
+            disabled={saving}
+          >
+            {!fetching && <IconDownload size={14} aria-hidden="true" />}
+            {t('subscription_billing.official_fetch')}
+          </Button>
+        </div>
+
+        {official && (
+          <div className={styles.official} role="status">
+            {official.count > 0 && (
+              <>
+                <p className={styles.officialLead}>
+                  {t('subscription_billing.official_loaded', {
+                    loaded: official.count,
+                    total: PLAN_COUNT,
+                  })}
+                </p>
+                {fxRates ? (
+                  <>
+                    <p>{t('subscription_billing.official_note')}</p>
+                    <p>{describeFxRates(t, fxRates, i18n.resolvedLanguage)}</p>
+                  </>
+                ) : (
+                  <p>{t('subscription_billing.fx_missing')}</p>
+                )}
+              </>
+            )}
+            {official.failedProviders.length > 0 && (
+              <p className={styles.officialWarning}>
+                <IconAlertTriangle size={14} aria-hidden="true" />
+                <span>
+                  {t('subscription_billing.official_failed', {
+                    providers: official.failedProviders
+                      .map(
+                        (provider) => `${getTypeLabel(t, provider)} (${official.errors[provider]})`
+                      )
+                      .join(', '),
+                  })}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
 
         {PLAN_PRICE_PROVIDERS.map((provider) => {
           const providerLabel = getTypeLabel(t, provider);
