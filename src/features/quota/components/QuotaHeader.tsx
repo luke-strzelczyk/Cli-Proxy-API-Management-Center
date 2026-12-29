@@ -1,7 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { IconRefreshCw } from '@/components/ui/icons';
 import { useCountUp } from '@/hooks/motion';
+import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
+import type { SubscriptionSummary } from '@/utils/subscriptionBilling';
 import styles from './QuotaHeader.module.scss';
+
+const SUMMARY_CLASSES = {
+  dot: styles.metaDot,
+  text: styles.metaBilling,
+  attention: styles.metaAttention,
+};
 
 export type QuotaHeaderProps = {
   totalCount: number;
@@ -10,6 +18,9 @@ export type QuotaHeaderProps = {
   refreshing: boolean;
   disableControls: boolean;
   onRefreshAll: () => void;
+  /** Subscription cost and next date; `now` decides whether the year is shown. */
+  billingSummary?: SubscriptionSummary;
+  now?: number;
 };
 
 /**
@@ -20,8 +31,16 @@ export type QuotaHeaderProps = {
  * （标题 0ms → meta 70ms → 动作 140ms → tabs 210ms）。
  */
 export function QuotaHeader(props: QuotaHeaderProps) {
-  const { totalCount, loadedCount, attentionCount, refreshing, disableControls, onRefreshAll } =
-    props;
+  const {
+    totalCount,
+    loadedCount,
+    attentionCount,
+    refreshing,
+    disableControls,
+    onRefreshAll,
+    billingSummary,
+    now = 0,
+  } = props;
   const { t } = useTranslation();
   // 批量结果陆续落地时，「已加载」是页面上唯一滚动的数字
   const displayLoadedCount = useCountUp(loadedCount);
@@ -51,6 +70,9 @@ export function QuotaHeader(props: QuotaHeaderProps) {
                 {t('quota_management.meta_attention', { count: attentionCount })}
               </span>
             </>
+          )}
+          {billingSummary && (
+            <SubscriptionSummaryMeta summary={billingSummary} now={now} classes={SUMMARY_CLASSES} />
           )}
         </p>
       </div>

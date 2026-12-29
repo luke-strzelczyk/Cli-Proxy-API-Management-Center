@@ -49,6 +49,8 @@ export type AuthFileFieldsPatch = {
   excluded_models?: string[];
   'excluded-models'?: string[];
   expired?: string;
+  /** lgb: what the operator typed about the subscription (utils/subscriptionBilling); null clears. */
+  lgb_subscription?: Record<string, unknown> | null;
 };
 type AuthFileBatchFailure = { name: string; error: string };
 type AuthFileBatchUploadResponse = {

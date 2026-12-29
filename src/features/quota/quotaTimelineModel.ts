@@ -61,6 +61,21 @@ export interface TimelineLane {
   remaining: number | null;
   limits: TimelineLimit[];
   resetCredits: TimelineResetCredit[];
+  /** End of the paid period; absent when no date is known. */
+  subscriptionEndMs?: number | null;
+  /** False when the subscription ends there instead of renewing; null when unknown. */
+  subscriptionAutoRenew?: boolean | null;
+  subscriptionPriceLabel?: string | null;
+}
+
+/** Where a subscription renews or ends on the visible span. */
+export interface TimelineSubscriptionBoundary {
+  leftPercent: number;
+  endMs: number;
+  autoRenew: boolean | null;
+  priceLabel: string | null;
+  /** It falls inside the window now counting down, before that window resets. */
+  cutsActiveWindow: boolean;
 }
 
 /** One drawn bar: a single window occurrence within the visible span. */
@@ -277,6 +292,31 @@ export function projectResetCredits(
     }));
 }
 
+/** Place the paid-until instant on the visible span; null when unknown or off screen. */
+export function projectSubscriptionBoundary(
+  lane: TimelineLane,
+  spanStartMs: number,
+  spanEndMs: number
+): TimelineSubscriptionBoundary | null {
+  const endMs = lane.subscriptionEndMs ?? null;
+  const span = spanEndMs - spanStartMs;
+  if (endMs === null || !Number.isFinite(endMs) || span <= 0) return null;
+  if (endMs < spanStartMs || endMs >= spanEndMs) return null;
+
+  const { anchorMs, periodHours } = lane;
+  return {
+    leftPercent: ((endMs - spanStartMs) / span) * 100,
+    endMs,
+    autoRenew: lane.subscriptionAutoRenew ?? null,
+    priceLabel: lane.subscriptionPriceLabel ?? null,
+    cutsActiveWindow:
+      anchorMs !== null &&
+      periodHours !== null &&
+      endMs < anchorMs &&
+      endMs > anchorMs - periodHours * HOUR_MS,
+  };
+}
+
 /**
  * Pick the window a lane is drawn from: the one whose period best fits the
  * visible span, tie-broken by the soonest reset.
@@ -393,6 +433,9 @@ export interface TimelineLaneInput {
    * shorter one degenerates into slivers.
    */
   maxPeriodHours?: number;
+  subscriptionEndMs?: number | null;
+  subscriptionAutoRenew?: boolean | null;
+  subscriptionPriceLabel?: string | null;
 }
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
@@ -447,6 +490,13 @@ export function buildTimelineLane(input: TimelineLaneInput): TimelineLane {
     remaining: null,
     limits: [],
     resetCredits: [],
+    ...(input.subscriptionEndMs == null
+      ? {}
+      : {
+          subscriptionEndMs: input.subscriptionEndMs,
+          subscriptionAutoRenew: input.subscriptionAutoRenew ?? null,
+          subscriptionPriceLabel: input.subscriptionPriceLabel ?? null,
+        }),
   };
 
   if (!quota || quota.status !== 'success') return empty;

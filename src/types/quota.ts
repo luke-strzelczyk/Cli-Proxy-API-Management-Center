@@ -2,6 +2,8 @@
  * Quota management types.
  */
 
+import type { SubscriptionBillingPeriod } from '@/utils/subscriptionBilling';
+
 // Theme types
 export type ThemeColors = { bg: string; text: string; border?: string };
 export type TypeColorSet = { light: ThemeColors; dark?: ThemeColors };
@@ -301,6 +303,10 @@ export interface CodexQuotaState {
   windows: CodexQuotaWindow[];
   planType?: string | null;
   subscriptionActiveUntil?: string | number | null;
+  /** False once the plan is set to end; null or absent when the provider does not say. */
+  subscriptionWillRenew?: boolean | null;
+  subscriptionBillingPeriod?: SubscriptionBillingPeriod | null;
+  subscriptionCurrency?: string | null;
   creditBalance?: string | null;
   creditsUnlimited?: boolean;
   rateLimitResetCreditsAvailableCount?: number | null;

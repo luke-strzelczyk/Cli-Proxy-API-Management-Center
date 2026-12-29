@@ -17,6 +17,11 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatRelativeInstant, TYPE_COLORS } from '@/utils/quota';
 import { getQuotaCacheKey, getQuotaDisplayName } from '@/utils/quota/identity';
+import {
+  formatPaidUntilCountdown,
+  formatSubscriptionPrice,
+  type ResolvedSubscriptionBilling,
+} from '@/utils/subscriptionBilling';
 import { useNow } from '@/hooks/useNow';
 import { InfoTip } from '@/components/ui/Tooltip';
 import { getTypeLabel } from '@/features/authFiles/constants';
@@ -27,11 +32,16 @@ import {
   laneHasWindow,
   projectLane,
   projectResetCredits,
+  projectSubscriptionBoundary,
   timelineCells,
   timelineSpan,
   HOUR_MS,
 } from '../quotaTimelineModel';
-import type { TimelineLane, TimelineMode } from '../quotaTimelineModel';
+import type {
+  TimelineLane,
+  TimelineMode,
+  TimelineSubscriptionBoundary,
+} from '../quotaTimelineModel';
 import type { QuotaFileEntry } from '../logic';
 import type { QuotaCardState } from '../providers';
 import { resolveAntigravityGroupLabelKey } from '../providers/antigravity/labels';
@@ -58,6 +68,8 @@ export interface QuotaTimelineProps {
    */
   quotaFor: (entry: QuotaFileEntry) => QuotaCardState | undefined;
   displayNameFor: (name: string) => string;
+  /** Adds a marker where each credential's subscription renews or ends. */
+  subscriptionFor?: (entry: QuotaFileEntry) => ResolvedSubscriptionBilling | undefined;
   resolvedTheme: ResolvedTheme;
   /** Injectable for tests/screenshots; defaults to the real clock. */
   now?: number;
@@ -71,12 +83,13 @@ export function QuotaTimeline({
   entries,
   quotaFor,
   displayNameFor,
+  subscriptionFor,
   resolvedTheme,
   now: nowProp,
   initialMode = 'weekly',
   initialOffset = 0,
 }: QuotaTimelineProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<TimelineMode>(initialMode);
   const [offset, setOffset] = useState(initialOffset);
 
@@ -96,16 +109,29 @@ export function QuotaTimeline({
 
   const laneInputs = useMemo(
     () =>
-      entries.map((entry) => ({
-        name: getQuotaCacheKey(entry.file),
-        displayName:
-          entry.type === 'devin'
-            ? getQuotaDisplayName(entry.file)
-            : displayNameFor(entry.file.name),
-        provider: entry.type,
-        quota: quotaFor(entry),
-      })),
-    [entries, quotaFor, displayNameFor]
+      entries.map((entry) => {
+        const subscription = subscriptionFor?.(entry);
+        return {
+          name: getQuotaCacheKey(entry.file),
+          displayName:
+            entry.type === 'devin'
+              ? getQuotaDisplayName(entry.file)
+              : displayNameFor(entry.file.name),
+          provider: entry.type,
+          quota: quotaFor(entry),
+          subscriptionEndMs: subscription?.paidUntilMs,
+          subscriptionAutoRenew: subscription?.autoRenew,
+          subscriptionPriceLabel:
+            subscription &&
+            formatSubscriptionPrice(
+              subscription.price,
+              subscription.currency,
+              subscription.billingPeriod,
+              i18n.resolvedLanguage
+            ),
+        };
+      }),
+    [entries, quotaFor, displayNameFor, subscriptionFor, i18n.resolvedLanguage]
   );
 
   // Keep the timeline hidden until at least one loaded credential exposes a
@@ -164,6 +190,10 @@ export function QuotaTimeline({
     now >= span.startMs && now < span.endMs
       ? ((now - span.startMs) / (span.endMs - span.startMs)) * 100
       : null;
+
+  const datedLanes = lanes.filter((lane) => lane.subscriptionEndMs != null);
+  const hasEndingLane = datedLanes.some((lane) => lane.subscriptionAutoRenew === false);
+  const hasRenewingLane = datedLanes.some((lane) => lane.subscriptionAutoRenew !== false);
 
   if (!hasAnyLane) return null;
 
@@ -322,6 +352,18 @@ export function QuotaTimeline({
               defaultValue: 'manual reset expiry',
             })}
           </span>
+          {hasEndingLane && (
+            <span className={styles.legendItem}>
+              <span className={`${styles.swatchSubscription} ${styles.swatchSubscriptionEnds}`} />
+              {t('subscription_billing.legend_ends')}
+            </span>
+          )}
+          {hasRenewingLane && (
+            <span className={styles.legendItem}>
+              <span className={styles.swatchSubscription} />
+              {t('subscription_billing.legend_renews')}
+            </span>
+          )}
         </footer>
       )}
     </section>
@@ -348,6 +390,10 @@ function Lane({ lane, span, now, mode, cells, nowPercent, resolvedTheme }: LaneP
   const resetCredits = useMemo(
     () => projectResetCredits(lane, span.startMs, span.endMs, now),
     [lane, span, now]
+  );
+  const subscription = useMemo(
+    () => projectSubscriptionBoundary(lane, span.startMs, span.endMs),
+    [lane, span]
   );
 
   const colorSet = TYPE_COLORS[lane.provider] || TYPE_COLORS.unknown;
@@ -454,6 +500,10 @@ function Lane({ lane, span, now, mode, cells, nowPercent, resolvedTheme }: LaneP
           })
         )}
 
+        {subscription && (
+          <SubscriptionMarker boundary={subscription} now={now} locale={i18n.resolvedLanguage} />
+        )}
+
         {resetCredits.map((credit, index) => {
           const grantedLabel = t('quota_management.windows_credit_granted', {
             defaultValue: 'Granted',
@@ -485,6 +535,43 @@ function Lane({ lane, span, now, mode, cells, nowPercent, resolvedTheme }: LaneP
         })}
       </div>
     </div>
+  );
+}
+
+function SubscriptionMarker({
+  boundary,
+  now,
+  locale,
+}: {
+  boundary: TimelineSubscriptionBoundary;
+  now: number;
+  locale?: string;
+}) {
+  const { t } = useTranslation();
+  const { endMs, autoRenew } = boundary;
+  const label =
+    autoRenew === null
+      ? t('subscription_billing.timeline_paid_until')
+      : t(
+          autoRenew ? 'subscription_billing.timeline_renews' : 'subscription_billing.timeline_ends'
+        );
+  const lines = [
+    `${label}: ${formatDay(endMs)} ${formatTime(endMs)}`,
+    formatPaidUntilCountdown(endMs, now, locale),
+    boundary.priceLabel,
+    boundary.cutsActiveWindow && endMs > now ? t('subscription_billing.timeline_cuts') : null,
+  ].filter((line): line is string => Boolean(line));
+
+  return (
+    <span
+      className={`${styles.subscriptionMarker} ${
+        autoRenew === false ? styles.subscriptionMarkerEnds : ''
+      }`}
+      style={{ left: `${boundary.leftPercent}%` }}
+      title={lines.join('\n')}
+      role="img"
+      aria-label={lines.join(', ')}
+    />
   );
 }
 

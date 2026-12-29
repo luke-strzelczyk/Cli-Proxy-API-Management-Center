@@ -114,4 +114,6 @@ export interface QuotaBodyProps<TState> {
   planItems?: ReactNode;
   /** Host-owned content placed right after the plan row, before usage rows. */
   afterPlan?: ReactNode;
+  /** The host already shows when the subscription renews or ends; do not repeat it. */
+  hideSubscriptionExpiry?: boolean;
 }

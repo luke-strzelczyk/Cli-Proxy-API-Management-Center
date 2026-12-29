@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  getSidebarShortcutKeys,
   getSidebarShortcutLabel,
   isSidebarToggleShortcut,
 } from '@/utils/sidebarShortcut';
@@ -133,6 +134,18 @@ describe('Sidebar Shortcut Logic', () => {
     test('returns ⌘B for Mac and Ctrl+B for non-Mac', () => {
       expect(getSidebarShortcutLabel(true)).toBe('⌘B');
       expect(getSidebarShortcutLabel(false)).toBe('Ctrl+B');
+    });
+  });
+
+  describe('getSidebarShortcutKeys', () => {
+    test('returns one keycap per key', () => {
+      expect(getSidebarShortcutKeys(true)).toEqual(['⌘', 'B']);
+      expect(getSidebarShortcutKeys(false)).toEqual(['Ctrl', 'B']);
+    });
+
+    test('names the same keys as the spoken label', () => {
+      expect(getSidebarShortcutKeys(true).join('')).toBe(getSidebarShortcutLabel(true));
+      expect(getSidebarShortcutKeys(false).join('+')).toBe(getSidebarShortcutLabel(false));
     });
   });
 });

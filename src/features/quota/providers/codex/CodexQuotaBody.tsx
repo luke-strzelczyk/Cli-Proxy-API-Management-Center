@@ -30,6 +30,7 @@ export function CodexQuotaBody({
   classes,
   planItems,
   afterPlan,
+  hideSubscriptionExpiry = false,
 }: QuotaBodyProps<CodexQuotaState>) {
   const { t, i18n } = useTranslation();
   const now = useNow();
@@ -71,14 +72,15 @@ export function CodexQuotaBody({
   // toLocaleString). Reformatted from the instant so it reads like the rest,
   // falling back to the old rendering when the payload isn't parseable.
   const subscriptionMs = resolveResetMs([subscriptionActiveUntil]);
-  const expiryDisplay = subscriptionActiveUntil
-    ? buildResetDisplay(
-        subscriptionMs === null ? formatDateTimeValue(subscriptionActiveUntil) : null,
-        subscriptionMs,
-        now,
-        locale
-      )
-    : null;
+  const expiryDisplay =
+    subscriptionActiveUntil && !hideSubscriptionExpiry
+      ? buildResetDisplay(
+          subscriptionMs === null ? formatDateTimeValue(subscriptionActiveUntil) : null,
+          subscriptionMs,
+          now,
+          locale
+        )
+      : null;
 
   return (
     <>

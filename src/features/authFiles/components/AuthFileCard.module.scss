@@ -140,6 +140,11 @@
   overflow-wrap: anywhere;
 }
 
+.subscription {
+  display: flex;
+  min-width: 0;
+}
+
 .note {
   margin: 0;
   font-size: 12px;

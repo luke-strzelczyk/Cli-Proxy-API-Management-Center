@@ -12,6 +12,8 @@ import { getQuotaDisplayName } from '@/utils/quota/identity';
 import { maskEmails } from '@/utils/lgbMask';
 import { getTypeLabel } from '@/features/authFiles/constants';
 import { ProviderMark } from '@/features/authFiles/components/ProviderMark';
+import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
+import type { ResolvedSubscriptionBilling } from '@/utils/subscriptionBilling';
 import { bindQuotaClasses } from '../types';
 import { QUOTA_ADAPTERS, type QuotaCardState } from '../providers';
 import { isQuotaRefreshDisabled, type QuotaFileEntry } from '../logic';
@@ -46,6 +48,12 @@ export type QuotaCardProps = {
   onToggleGlance?: () => void;
   /** Codex only: credentials in the panel sharing this account user's credit setting. */
   creditOverageSharedCount?: number;
+  /** Paid-until date and price, shown in every quota state. */
+  subscription?: ResolvedSubscriptionBilling;
+  onEditSubscription?: () => void;
+  subscriptionDisabled?: boolean;
+  /** Clock the subscription was resolved against. */
+  now?: number;
   onRefresh: () => void;
   onReset: () => void;
 };
@@ -62,6 +70,10 @@ export function QuotaCard(props: QuotaCardProps) {
     glance,
     onToggleGlance,
     creditOverageSharedCount = 1,
+    subscription,
+    onEditSubscription,
+    subscriptionDisabled = false,
+    now = 0,
     onRefresh,
     onReset,
   } = props;
@@ -133,6 +145,11 @@ export function QuotaCard(props: QuotaCardProps) {
     quota !== undefined &&
     Boolean(adapter.canResetQuota?.(quota));
 
+  // The glance card keeps real dates and warnings but not the empty "add" prompt.
+  const showSubscription = subscription !== undefined && (!glance || subscription.hasAnyData);
+  // An unreadable provider date stays in the quota body, which can still print it as text.
+  const hideSubscriptionExpiry = showSubscription && subscription.paidUntilMs !== null;
+
   return (
     <article
       className={`${styles.card} ${mountEntranceDelayMs === null ? '' : styles.cardEnter} ${
@@ -141,6 +158,7 @@ export function QuotaCard(props: QuotaCardProps) {
       style={entranceStyle}
       data-quota-glance={glance ? '' : undefined}
       data-quota-rows={rows ? '' : undefined}
+      data-quota-subscription={showSubscription ? '' : undefined}
       data-quota-retained={retainedClaudeUsage && status !== 'success' ? '' : undefined}
     >
       <header className={styles.head}>
@@ -161,6 +179,18 @@ export function QuotaCard(props: QuotaCardProps) {
           </button>
         )}
       </header>
+
+      {showSubscription && (
+        <div className={styles.subscription}>
+          <SubscriptionBadge
+            resolved={subscription}
+            variant={glance ? 'compact' : 'prominent'}
+            onEdit={onEditSubscription}
+            disabled={subscriptionDisabled}
+            now={now}
+          />
+        </div>
+      )}
 
       <div className={styles.body}>
         {status === 'idle' ? (
@@ -193,6 +223,7 @@ export function QuotaCard(props: QuotaCardProps) {
             classes={quotaClasses}
             planItems={claudePlanItems}
             afterPlan={entry.type === 'codex' ? codexAfterPlan : claudeAfterPlan}
+            hideSubscriptionExpiry={hideSubscriptionExpiry}
           />
         ) : !retainedClaudeUsage ? (
           <div className={styles.idleHint}>{t(`${adapter.i18nPrefix}.idle`)}</div>

@@ -40,6 +40,11 @@ import {
   isDisabledAuthFile,
 } from '@/utils/quota';
 import { normalizeAuthIndex } from '@/utils/authIndex';
+import {
+  parseBillingPeriod,
+  parseCurrencyCode,
+  type SubscriptionBillingPeriod,
+} from '@/utils/subscriptionBilling';
 import type { QuotaProviderData } from '../types';
 
 const CODEX_OPTIONAL_REQUEST_TIMEOUT_MS = 8000;
@@ -54,6 +59,9 @@ type CodexResetCreditsData = {
 export type CodexQuotaData = {
   planType: string | null;
   subscriptionActiveUntil: string | number | null;
+  subscriptionWillRenew?: boolean | null;
+  subscriptionBillingPeriod?: SubscriptionBillingPeriod | null;
+  subscriptionCurrency?: string | null;
   creditBalance: string | null;
   creditsUnlimited: boolean;
   rateLimitResetCreditsAvailableCount: number | null;
@@ -315,31 +323,59 @@ export const buildCodexRequestHeader = (file: AuthFileItem): Record<string, stri
   return requestHeader;
 };
 
-const parseCodexSubscriptionActiveUntil = (payload: unknown): string | number | null => {
-  if (typeof payload === 'string') {
-    const trimmed = payload.trim();
-    if (!trimmed) return null;
-    try {
-      return parseCodexSubscriptionActiveUntil(JSON.parse(trimmed));
-    } catch {
-      return null;
-    }
-  }
+export type CodexSubscriptionInfo = {
+  activeUntil: string | number | null;
+  willRenew: boolean | null;
+  billingPeriod: SubscriptionBillingPeriod | null;
+  currency: string | null;
+};
 
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
-  const subscription = payload as Record<string, unknown>;
-  const value = subscription.active_until ?? subscription.activeUntil;
+const normalizeSubscriptionDate = (value: unknown): string | number | null => {
   const numberValue = normalizeNumberValue(value);
   if (numberValue !== null && numberValue !== 0) return numberValue;
   const stringValue = normalizeStringValue(value);
   return stringValue && stringValue !== '0' ? stringValue : null;
 };
 
-const fetchCodexSubscriptionActiveUntil = async (
+const readBoolean = (value: unknown): boolean | null => (typeof value === 'boolean' ? value : null);
+
+export const parseCodexSubscriptionInfo = (payload: unknown): CodexSubscriptionInfo | null => {
+  if (typeof payload === 'string') {
+    const trimmed = payload.trim();
+    if (!trimmed) return null;
+    try {
+      return parseCodexSubscriptionInfo(JSON.parse(trimmed));
+    } catch {
+      return null;
+    }
+  }
+
+  if (!isRecord(payload)) return null;
+  const entitlement = isRecord(payload.entitlement) ? payload.entitlement : {};
+  const lastActive = isRecord(payload.last_active_subscription)
+    ? payload.last_active_subscription
+    : {};
+  // A scheduled cancellation outranks `will_renew`, which can lag behind it.
+  const cancels =
+    typeof entitlement.cancels_at === 'string' && entitlement.cancels_at.trim() !== '';
+  return {
+    activeUntil:
+      normalizeSubscriptionDate(payload.active_until ?? payload.activeUntil) ??
+      normalizeSubscriptionDate(entitlement.renews_at) ??
+      normalizeSubscriptionDate(entitlement.expires_at),
+    willRenew: cancels
+      ? false
+      : (readBoolean(payload.will_renew) ?? readBoolean(lastActive.will_renew)),
+    billingPeriod: parseBillingPeriod(payload.billing_period ?? entitlement.billing_period),
+    currency: parseCurrencyCode(payload.billing_currency ?? entitlement.billing_currency),
+  };
+};
+
+const fetchCodexSubscriptionInfo = async (
   authIndex: string,
   accountId: string | null,
   requestHeader: Record<string, string>
-): Promise<string | number | null> => {
+): Promise<CodexSubscriptionInfo | null> => {
   if (!accountId) return null;
 
   try {
@@ -353,7 +389,7 @@ const fetchCodexSubscriptionActiveUntil = async (
       { timeout: CODEX_OPTIONAL_REQUEST_TIMEOUT_MS }
     );
     if (result.statusCode < 200 || result.statusCode >= 300) return null;
-    return parseCodexSubscriptionActiveUntil(result.body ?? result.bodyText);
+    return parseCodexSubscriptionInfo(result.body ?? result.bodyText);
   } catch {
     return null;
   }
@@ -427,14 +463,14 @@ const fetchCodexQuota = async (file: AuthFileItem, t: TFunction): Promise<CodexQ
   const accountId = resolveCodexChatgptAccountId(file);
   const requestHeader = buildCodexRequestHeader(file);
 
-  const [result, liveSubscriptionActiveUntil] = await Promise.all([
+  const [result, liveSubscription] = await Promise.all([
     apiCallApi.request({
       authIndex,
       method: 'GET',
       url: CODEX_USAGE_URL,
       header: requestHeader,
     }),
-    fetchCodexSubscriptionActiveUntil(authIndex, accountId, requestHeader),
+    fetchCodexSubscriptionInfo(authIndex, accountId, requestHeader),
   ]);
 
   if (result.statusCode < 200 || result.statusCode >= 300) {
@@ -462,11 +498,14 @@ const fetchCodexQuota = async (file: AuthFileItem, t: TFunction): Promise<CodexQ
     resetCreditsData.applicableAvailableCount ??
     rateLimitResetCreditsAvailableCount;
   const planType = planTypeFromUsage ?? planTypeFromFile;
-  const subscriptionActiveUntil = liveSubscriptionActiveUntil ?? subscriptionActiveUntilFromFile;
+  const subscriptionActiveUntil = liveSubscription?.activeUntil ?? subscriptionActiveUntilFromFile;
   const windows = buildCodexQuotaWindows(payload, t);
   return {
     planType,
     subscriptionActiveUntil,
+    subscriptionWillRenew: liveSubscription?.willRenew ?? null,
+    subscriptionBillingPeriod: liveSubscription?.billingPeriod ?? null,
+    subscriptionCurrency: liveSubscription?.currency ?? null,
     creditBalance: accountCredits.balance,
     creditsUnlimited: accountCredits.unlimited,
     rateLimitResetCreditsAvailableCount,
@@ -559,6 +598,9 @@ export const CODEX_CONFIG: QuotaProviderData<CodexQuotaState, CodexQuotaData> = 
     windows: data.windows,
     planType: data.planType,
     subscriptionActiveUntil: data.subscriptionActiveUntil,
+    subscriptionWillRenew: data.subscriptionWillRenew,
+    subscriptionBillingPeriod: data.subscriptionBillingPeriod,
+    subscriptionCurrency: data.subscriptionCurrency,
     creditBalance: data.creditBalance,
     creditsUnlimited: data.creditsUnlimited,
     rateLimitResetCreditsAvailableCount: data.rateLimitResetCreditsAvailableCount,

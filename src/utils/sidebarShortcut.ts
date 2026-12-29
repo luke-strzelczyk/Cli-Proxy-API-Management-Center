@@ -20,3 +20,8 @@ export function isSidebarToggleShortcut(event: {
 export function getSidebarShortcutLabel(isMac: boolean): string {
   return isMac ? '⌘B' : 'Ctrl+B';
 }
+
+/** The same shortcut as separate keycaps. */
+export function getSidebarShortcutKeys(isMac: boolean): readonly string[] {
+  return isMac ? ['⌘', 'B'] : ['Ctrl', 'B'];
+}

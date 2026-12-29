@@ -59,6 +59,13 @@
   @include text-ellipsis;
 }
 
+/* ---------- Subscription: paid until, price, warnings ---------- */
+
+.subscription {
+  display: flex;
+  min-width: 0;
+}
+
 /* ---------- Compact layout: glance card and its details toggle ---------- */
 
 .cardGlance {
@@ -385,6 +392,26 @@
   }
 }
 
+/* The subscription strip sits between the name and the metadata, in line with the name. */
+.row[data-quota-subscription] {
+  grid-template-rows: auto auto 1fr;
+
+  .subscription {
+    grid-column: 1;
+    grid-row: 2;
+    margin-left: 29px;
+  }
+}
+
+.row[data-quota-subscription][data-quota-retained] {
+  grid-template-rows: auto auto auto 1fr;
+
+  .errorStrip,
+  .body > [role='status'] {
+    grid-row: 3;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
     background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent);
@@ -422,6 +449,10 @@
       flex-direction: row;
       justify-content: flex-start;
     }
+  }
+
+  .row[data-quota-subscription] .subscription {
+    margin-left: 0;
   }
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { useShallow } from 'zustand/react/shallow';
 import { useInterval } from '@/hooks/useInterval';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useRevealOnScroll } from '@/hooks/motion';
@@ -18,7 +19,12 @@ import {
 } from '@/components/ui/cardLayout';
 import { copyToClipboard } from '@/utils/clipboard';
 import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
+import { maskEmails } from '@/utils/lgbMask';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
+import {
+  summarizeSubscriptions,
+  type ResolvedSubscriptionBilling,
+} from '@/utils/subscriptionBilling';
 import {
   QUOTA_PROVIDER_TYPES,
   clampCardPageSize,
@@ -42,9 +48,11 @@ import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { VaultHeader } from '@/features/authFiles/components/VaultHeader';
 import { VaultPulse } from '@/features/authFiles/components/VaultPulse';
 import { invalidateAuthFileDerivedCaches } from '@/features/authFiles/cacheInvalidation';
+import { deriveAuthFileIdentity } from '@/features/authFiles/identity';
 import {
   buildWildcardSearch,
   matchesAuthFileSearch,
+  resolveAuthFileQuotaType,
   sortAuthFiles,
 } from '@/features/authFiles/logic';
 import { useAuthFilesData } from '@/features/authFiles/hooks/useAuthFilesData';
@@ -69,6 +77,8 @@ import {
 import { useQuotaBatchLoader } from '@/features/quota/hooks/useQuotaBatchLoader';
 import { classifyQuotaFiles } from '@/features/quota/logic';
 import { QUOTA_ADAPTERS } from '@/features/quota/providers';
+import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
+import { useSubscriptionBilling } from '@/features/subscription/useSubscriptionBilling';
 import type { QuotaStore } from '@/features/quota/providers/types';
 import { useAuthStore, useNotificationStore, useQuotaStore, useThemeStore } from '@/stores';
 import styles from './AuthFilesPage.module.scss';
@@ -94,7 +104,7 @@ const normalizePersistedStatusFilterMode = (value: unknown): AuthFilesStatusFilt
 };
 
 export function AuthFilesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const showNotification = useNotificationStore((state) => state.showNotification);
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
   const resolvedTheme: ResolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -596,6 +606,57 @@ export function AuthFilesPage() {
   );
   const loadingQuotaSet = useMemo(() => new Set(loadingQuotaKeys.split('\n')), [loadingQuotaKeys]);
 
+  /* ---------- Subscriptions: paid until, price, weekly-limit cutoffs ---------- */
+
+  const billing = useSubscriptionBilling(files);
+  const resolveBilling = billing.resolve;
+  const editBilling = billing.edit;
+  // Quotas already loaded here or on the quota page; without them only the cutoff is unknown.
+  const quotaMaps = useQuotaStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        Object.values(QUOTA_ADAPTERS).map((adapter) => [
+          adapter.type,
+          adapter.storeSelector(state as unknown as QuotaStore),
+        ])
+      )
+    )
+  );
+  const billingInputs = useCallback(
+    (file: (typeof files)[number]) => {
+      const quotaType = resolveAuthFileQuotaType(file, 'all');
+      return { quotaType, quota: quotaType && quotaMaps[quotaType][getQuotaCacheKey(file)] };
+    },
+    [quotaMaps]
+  );
+  const billingByKey = useMemo(() => {
+    const byKey = new Map<string, ResolvedSubscriptionBilling>();
+    files.forEach((file) => {
+      if (isRuntimeOnlyAuthFile(file)) return;
+      const { quotaType, quota } = billingInputs(file);
+      byKey.set(getQuotaCacheKey(file), resolveBilling(file, quotaType, quota));
+    });
+    return byKey;
+  }, [billingInputs, files, resolveBilling]);
+  const billingSummary = useMemo(() => {
+    // One file can hold several quota identities (Devin, plugins) but only one subscription.
+    const byFile = new Map(
+      files.map((file) => [file.name, billingByKey.get(getQuotaCacheKey(file))])
+    );
+    return summarizeSubscriptions(
+      [...byFile.values()].filter((resolved) => resolved !== undefined),
+      billing.now,
+      i18n.resolvedLanguage
+    );
+  }, [billing.now, billingByKey, files, i18n.resolvedLanguage]);
+  const handleEditSubscription = useCallback(
+    (file: (typeof files)[number]) => {
+      const { quotaType, quota } = billingInputs(file);
+      editBilling(file, quotaType, maskEmails(deriveAuthFileIdentity(file).primary), quota);
+    },
+    [billingInputs, editBilling]
+  );
+
   const renderCard = (file: (typeof pageItems)[number], index: number) => (
     <AuthFileCard
       key={getQuotaCacheKey(file)}
@@ -612,6 +673,9 @@ export function AuthFilesPage() {
       quotaFilterType={activeQuotaFilter}
       statusBarCache={statusBarCache}
       entranceDelayMs={cardEntranceDelay(index)}
+      subscription={billingByKey.get(getQuotaCacheKey(file))}
+      now={billing.now}
+      onEditSubscription={handleEditSubscription}
       onShowModels={showModels}
       onDownload={handleDownload}
       onManualRefresh={handleManualRefresh}
@@ -644,6 +708,8 @@ export function AuthFilesPage() {
         onRefreshQuotas={() => void loadQuota(quotaTargets)}
         refreshingQuotas={refreshingQuotas}
         quotaRefreshDisabled={quotaTargets.length === 0}
+        billingSummary={billingSummary}
+        now={billing.now}
       />
       <AuthFileRefreshResults results={refreshResults} onClose={closeRefreshResults} />
       <input
@@ -828,6 +894,13 @@ export function AuthFilesPage() {
         onCopyText={copyTextWithNotification}
         onSave={handlePrefixProxySave}
         onChange={handlePrefixProxyChange}
+      />
+
+      <SubscriptionBillingModal
+        target={billing.editing}
+        resolvedTheme={resolvedTheme}
+        now={billing.now}
+        onClose={billing.closeEditor}
       />
 
       <BatchActionBar

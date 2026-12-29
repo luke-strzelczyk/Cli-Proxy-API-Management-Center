@@ -35,10 +35,12 @@ export type AuthFileQuotaSectionProps = {
   disableControls: boolean;
   /** Lay the limit windows out as aligned columns (Rows layout). */
   rows?: boolean;
+  /** The card already shows when the subscription renews or ends. */
+  hideSubscriptionExpiry?: boolean;
 };
 
 export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
-  const { file, quotaType, disableControls, rows = false } = props;
+  const { file, quotaType, disableControls, rows = false, hideSubscriptionExpiry = false } = props;
   const { t } = useTranslation();
   const showNotification = useNotificationStore((state) => state.showNotification);
   const showConfirmation = useNotificationStore((state) => state.showConfirmation);
@@ -207,7 +209,11 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
           <QuotaErrorMessage quota={quota} i18nPrefix={adapter.i18nPrefix} />
         </div>
       ) : quota && !retainedClaudeUsage ? (
-        <adapter.Body quota={quota} classes={compactQuotaClasses} />
+        <adapter.Body
+          quota={quota}
+          classes={compactQuotaClasses}
+          hideSubscriptionExpiry={hideSubscriptionExpiry}
+        />
       ) : !retainedClaudeUsage ? (
         <div className={styles.quotaMessage}>{t(`${adapter.i18nPrefix}.idle`)}</div>
       ) : null}

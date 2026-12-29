@@ -3,7 +3,7 @@
 :root {
   --header-height: 52px;
   --shell-gutter: 24px;
-  --sidebar-panel-width: 216px;
+  --sidebar-panel-width: 224px;
   --sidebar-collapsed-width: 60px;
   --sidebar-active-width: var(--sidebar-panel-width);
   --sidebar-gap: 0px;
@@ -483,7 +483,7 @@
     gap: 10px;
     width: 100%;
     height: 36px;
-    padding: 0 10px;
+    padding: 0 6px 0 10px;
     border: 0;
     border-radius: $radius-item;
     background: transparent;
@@ -507,6 +507,12 @@
       background: var(--bg-tertiary);
       color: var(--text-primary);
     }
+
+    &:hover .sidebar-keycap {
+      border-color: var(--border-hover);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
   }
 
   .sidebar-toggle-label {
@@ -514,11 +520,35 @@
   }
 
   .sidebar-toggle-shortcut {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 3px;
     margin-left: auto;
-    font-family: $font-mono;
+  }
+
+  /* Sans, not mono: macOS draws ⌘ from the system font, level with the letter beside it. */
+  .sidebar-keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--border-primary);
+    border-bottom-width: 2px;
+    border-radius: $radius-control;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-family: $font-family;
     font-size: 11px;
-    color: var(--text-tertiary);
+    font-weight: 500;
+    line-height: 1;
     white-space: nowrap;
+    transition:
+      border-color $transition-fast,
+      background $transition-fast,
+      color $transition-fast;
   }
 
   &.collapsed .sidebar-footer {
@@ -739,6 +769,7 @@
   .nav-tooltip-meta {
     max-width: 100%;
     overflow-wrap: anywhere;
+    font-family: $font-family;
     font-size: 11.5px;
     color: #c9c6be;
     white-space: normal;

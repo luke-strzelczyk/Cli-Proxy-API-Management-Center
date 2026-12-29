@@ -37,6 +37,8 @@ import { AuthFileCooldownSection } from './AuthFileCooldownSection';
 import { ProviderMark } from './ProviderMark';
 import { getSiwcBindingStatus, supportsSiwcBinding } from '@/features/oauth/siwcBinding';
 import { SiwcStatusBadge } from '@/features/oauth/components/SiwcStatusBadge';
+import { SubscriptionBadge } from '@/features/subscription/SubscriptionBadge';
+import type { ResolvedSubscriptionBilling } from '@/utils/subscriptionBilling';
 import styles from './AuthFileCard.module.scss';
 
 export type AuthFileCardProps = {
@@ -55,6 +57,11 @@ export type AuthFileCardProps = {
   statusBarCache: Map<string, AuthFileStatusBarData>;
   /** One-time entrance delay; null/undefined disables entrance motion. */
   entranceDelayMs?: number | null;
+  /** Paid-until date and price; left out for credentials without an auth file. */
+  subscription?: ResolvedSubscriptionBilling;
+  /** Clock the subscription was resolved against. */
+  now?: number;
+  onEditSubscription?: (file: AuthFileItem) => void;
   onShowModels: (file: AuthFileItem) => void;
   onDownload: (name: string) => void;
   onManualRefresh: (file: AuthFileItem) => void;
@@ -81,6 +88,9 @@ export function AuthFileCard(props: AuthFileCardProps) {
     quotaFilterType,
     statusBarCache,
     entranceDelayMs,
+    subscription,
+    now = 0,
+    onEditSubscription,
     onShowModels,
     onDownload,
     onManualRefresh,
@@ -187,6 +197,19 @@ export function AuthFileCard(props: AuthFileCardProps) {
           )}
         </p>
 
+        {/* The compact card keeps real dates and warnings but not the empty "add" prompt. */}
+        {subscription && !isRuntimeOnly && (!compact || subscription.hasAnyData) && (
+          <div className={styles.subscription}>
+            <SubscriptionBadge
+              resolved={subscription}
+              variant="compact"
+              onEdit={onEditSubscription && (() => onEditSubscription(file))}
+              disabled={disableControls}
+              now={now}
+            />
+          </div>
+        )}
+
         {!compact && noteValue && (
           <p className={styles.note} title={noteValue}>
             {noteValue}
@@ -249,6 +272,7 @@ export function AuthFileCard(props: AuthFileCardProps) {
             quotaType={quotaType}
             disableControls={disableControls}
             rows={rows}
+            hideSubscriptionExpiry={subscription != null && subscription.paidUntilMs !== null}
           />
         )}
         <div className={styles.health}>

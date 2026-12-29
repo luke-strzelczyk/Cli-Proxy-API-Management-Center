@@ -14,6 +14,7 @@ import { LegacyBackendError, probeLegacyBackend } from '@/services/api/legacyBac
 import { useConfigStore } from './useConfigStore';
 import { useModelsStore } from './useModelsStore';
 import { useQuotaStore } from './useQuotaStore';
+import { useSubscriptionBillingStore } from './useSubscriptionBillingStore';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
 
 interface AuthStoreState extends AuthState {
@@ -124,6 +125,7 @@ export const useAuthStore = create<AuthStoreState>()(
           useModelsStore.getState().clearCache();
           useQuotaStore.getState().clearQuotaCache();
           useQuotaStore.getState().clearCodexCreditOverageOperations();
+          useSubscriptionBillingStore.getState().clear();
 
           // 配置 API 客户端
           apiClient.setConfig({
@@ -174,6 +176,7 @@ export const useAuthStore = create<AuthStoreState>()(
         useModelsStore.getState().clearCache();
         useQuotaStore.getState().clearQuotaCache();
         useQuotaStore.getState().clearCodexCreditOverageOperations();
+        useSubscriptionBillingStore.getState().clear({ forget: true });
         set({
           isAuthenticated: false,
           apiBase: '',

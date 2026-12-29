@@ -57,7 +57,11 @@ import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
-import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
+import {
+  getSidebarShortcutKeys,
+  getSidebarShortcutLabel,
+  isSidebarToggleShortcut,
+} from '@/utils/sidebarShortcut';
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
@@ -855,6 +859,7 @@ export function MainLayout() {
   }, []);
 
   const shortcutText = getSidebarShortcutLabel(isMac);
+  const shortcutKeys = getSidebarShortcutKeys(isMac);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -1248,9 +1253,13 @@ export function MainLayout() {
               {!sidebarCollapsed && (
                 <>
                   <span className="sidebar-toggle-label">{sidebarToggleLabel}</span>
-                  <kbd className="sidebar-toggle-shortcut" aria-hidden="true">
-                    {shortcutText}
-                  </kbd>
+                  <span className="sidebar-toggle-shortcut" aria-hidden="true">
+                    {shortcutKeys.map((key) => (
+                      <kbd key={key} className="sidebar-keycap">
+                        {key}
+                      </kbd>
+                    ))}
+                  </span>
                 </>
               )}
             </button>

@@ -29,10 +29,17 @@ import { useNow } from '@/hooks/useNow';
 import { useRevealGroup } from '@/hooks/motion';
 import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
-import { getQuotaCacheKey } from '@/utils/quota/identity';
+import { getQuotaCacheKey, getQuotaDisplayName } from '@/utils/quota/identity';
+import {
+  summarizeSubscriptions,
+  type ResolvedSubscriptionBilling,
+} from '@/utils/subscriptionBilling';
 import { maskEmails } from '@/utils/lgbMask';
 import { migrateRowsDefault } from '@/utils/lgbRowsDefault';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
+import { isRuntimeOnlyAuthFile } from '@/features/authFiles/constants';
+import { SubscriptionBillingModal } from '@/features/subscription/SubscriptionBillingModal';
+import { useSubscriptionBilling } from '@/features/subscription/useSubscriptionBilling';
 import { QuotaHeader } from './components/QuotaHeader';
 import { QuotaCard } from './components/QuotaCard';
 import { QuotaTimeline } from './components/QuotaTimeline';
@@ -79,7 +86,7 @@ const SKELETON_CARD_COUNT = 6;
 const displayNameFor = (name: string) => maskEmails(name); // lgb: never the full address
 
 export function QuotaPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const connectionStatus = useAuthStore((state) => state.connectionStatus);
   const resolvedTheme: ResolvedTheme = useThemeStore((state) => state.resolvedTheme);
 
@@ -279,6 +286,36 @@ export function QuotaPage() {
     return { loadedCount: loaded, attentionCount: attention };
   }, [entries, quotaByType]);
 
+  /* ---------- Subscriptions: paid until, price, weekly-limit cutoffs ---------- */
+
+  const billing = useSubscriptionBilling(files);
+  const resolveBilling = billing.resolve;
+  const resolvedBillingByKey = useMemo(() => {
+    const byKey = new Map<string, ResolvedSubscriptionBilling>();
+    entries.forEach((entry) => {
+      // Runtime-only credentials have no auth file to keep the details in.
+      if (isRuntimeOnlyAuthFile(entry.file)) return;
+      byKey.set(
+        getQuotaCacheKey(entry.file),
+        resolveBilling(entry.file, entry.type, getQuota(entry))
+      );
+    });
+    return byKey;
+  }, [entries, getQuota, resolveBilling]);
+  const subscriptionFor = useCallback(
+    (entry: QuotaFileEntry) => resolvedBillingByKey.get(getQuotaCacheKey(entry.file)),
+    [resolvedBillingByKey]
+  );
+  const billingSummary = useMemo(() => {
+    // One file can hold several quota identities (Devin, plugins) but only one subscription.
+    const byFile = new Map(entries.map((entry) => [entry.file.name, subscriptionFor(entry)]));
+    return summarizeSubscriptions(
+      [...byFile.values()].filter((resolved) => resolved !== undefined),
+      billing.now,
+      i18n.resolvedLanguage
+    );
+  }, [billing.now, entries, i18n.resolvedLanguage, subscriptionFor]);
+
   // 剪枝：文件列表落定后，各 provider 缓存只保留仍存在的凭证
   useEffect(() => {
     if (loading || error || filesGeneration !== sessionGeneration) return;
@@ -376,6 +413,7 @@ export function QuotaPage() {
   const cardKey = (entry: QuotaFileEntry) => `${entry.type}:${getQuotaCacheKey(entry.file)}`;
   const renderCard = (entry: QuotaFileEntry, index: number) => {
     const key = cardKey(entry);
+    const subscription = subscriptionFor(entry);
     return (
       <QuotaCard
         key={key}
@@ -393,6 +431,17 @@ export function QuotaPage() {
         rows={layout === 'rows'}
         glance={layout === 'compact' ? !expandedCards.has(key) : undefined}
         onToggleGlance={() => toggleExpandedCard(key)}
+        subscription={subscription}
+        onEditSubscription={() =>
+          billing.edit(
+            entry.file,
+            entry.type,
+            maskEmails(getQuotaDisplayName(entry.file)),
+            getQuota(entry)
+          )
+        }
+        subscriptionDisabled={disableControls}
+        now={billing.now}
         onRefresh={() => void refreshQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
         onReset={() => resetQuota(entry.file, QUOTA_ADAPTERS[entry.type])}
       />
@@ -410,6 +459,8 @@ export function QuotaPage() {
         refreshing={loading || batchLoading}
         disableControls={disableControls}
         onRefreshAll={handleRefreshAll}
+        billingSummary={billingSummary}
+        now={billing.now}
       />
 
       <section className={styles.workbench}>
@@ -558,9 +609,17 @@ export function QuotaPage() {
           entries={pageItems}
           quotaFor={getQuota}
           displayNameFor={displayNameFor}
+          subscriptionFor={subscriptionFor}
           resolvedTheme={resolvedTheme}
         />
       </section>
+
+      <SubscriptionBillingModal
+        target={billing.editing}
+        resolvedTheme={resolvedTheme}
+        now={billing.now}
+        onClose={billing.closeEditor}
+      />
     </div>
   );
 }

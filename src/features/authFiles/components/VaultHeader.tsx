@@ -2,7 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { IconRefreshCw, IconSidebarQuota, IconUpload } from '@/components/ui/icons';
 import { useRevealGroup } from '@/hooks/motion';
+import { SubscriptionSummaryMeta } from '@/features/subscription/SubscriptionSummaryMeta';
+import type { SubscriptionSummary } from '@/utils/subscriptionBilling';
 import styles from './VaultHeader.module.scss';
+
+const SUMMARY_CLASSES = {
+  dot: styles.metaDot,
+  text: styles.metaBilling,
+  attention: styles.metaProblem,
+};
 
 export type VaultHeaderProps = {
   syncingModelCatalog?: boolean;
@@ -24,6 +32,9 @@ export type VaultHeaderProps = {
   onRefreshQuotas?: () => void;
   refreshingQuotas?: boolean;
   quotaRefreshDisabled?: boolean;
+  /** lgb: subscription cost and next date; `now` decides whether the year is shown. */
+  billingSummary?: SubscriptionSummary;
+  now?: number;
 };
 
 /**
@@ -50,6 +61,8 @@ export function VaultHeader(props: VaultHeaderProps) {
     onRefreshQuotas,
     refreshingQuotas = false,
     quotaRefreshDisabled = false,
+    billingSummary,
+    now = 0,
   } = props;
   const { t } = useTranslation();
   const revealRef = useRevealGroup<HTMLElement>();
@@ -79,6 +92,9 @@ export function VaultHeader(props: VaultHeaderProps) {
                 {t('auth_files.meta_problem', { count: problemCount })}
               </span>
             </>
+          )}
+          {billingSummary && (
+            <SubscriptionSummaryMeta summary={billingSummary} now={now} classes={SUMMARY_CLASSES} />
           )}
         </p>
       </div>
